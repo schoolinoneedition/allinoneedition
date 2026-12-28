@@ -67,7 +67,7 @@
   };
 
   window.copyAioOwnerSetup = async function(){
-    if(typeof currentUser==='undefined'||!currentUser)return;
+    if(staffRole!=='owner'||typeof currentUser==='undefined'||!currentUser)return;
     const sql="insert into public.staff_roles (user_id, role) values ('"+currentUser.id+"'::uuid, 'owner') on conflict (user_id) do update set role = 'owner';";
     try{await navigator.clipboard.writeText(sql);toast('Owner setup SQL copied. Run it in the XBT Supabase SQL Editor as a project administrator.');}
     catch{toast('Clipboard unavailable. Your account ID is shown above.');}
