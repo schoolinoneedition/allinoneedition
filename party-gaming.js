@@ -192,7 +192,7 @@
   try{const offer=await pc.createOffer();await pc.setLocalDescription(offer);if(stream&&shareId===currentShare)await send('screen-signal',{to:peer,shareId:currentShare,type:'offer',description:pc.localDescription})}catch{closeRecord(outgoing,peer)}
  }
  async function receiveSignal(p){
-  if(!isLive()||!p||p.to!==participantId||!p.from||p.from===participantId||!p.shareId||!['offer','answer','candidate'].includes(p.type))return;
+  if(!isLive()||!p||p.to!==participantId||!p.from||p.from===participantId||typeof p.shareId!=='string'||p.shareId.length>80||!Object.prototype.hasOwnProperty.call(members,p.from)||!['offer','answer','candidate'].includes(p.type))return;
   const key=p.from+'-'+p.shareId;
   try{
    if(p.type==='offer'){
@@ -206,7 +206,7 @@
     const rec=outgoing.get(p.from);if(rec&&rec.shareId===p.shareId){await rec.pc.setRemoteDescription(p.description);for(const c of earlyCandidates.get(key)||[])await rec.pc.addIceCandidate(c);earlyCandidates.delete(key)}
    }else{
     const rec=incoming.get(key)||((outgoing.get(p.from)?.shareId===p.shareId)?outgoing.get(p.from):null);
-    if(rec?.pc.remoteDescription)await rec.pc.addIceCandidate(p.candidate);else{const list=earlyCandidates.get(key)||[];if(list.length<60)list.push(p.candidate);earlyCandidates.set(key,list)}
+    if(rec?.pc.remoteDescription)await rec.pc.addIceCandidate(p.candidate);else{if(!earlyCandidates.has(key)&&earlyCandidates.size>=128)return;const list=earlyCandidates.get(key)||[];if(list.length<60)list.push(p.candidate);earlyCandidates.set(key,list)}
    }
   }catch(error){console.warn('Party stream connection failed:',error);}
  }
