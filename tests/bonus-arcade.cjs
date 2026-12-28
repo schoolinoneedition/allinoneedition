@@ -44,7 +44,9 @@ for(const requested of [...modes,'fortnite']){
    setItem:(key,value)=>storage.set(key,value)
   }
  };
+ storage.set('aio-bonus-best-'+(modes.includes(requested)?requested:'snake'),'Infinity');
  vm.runInNewContext(js,ctx);
+ assert.equal(get('best').textContent,'0');
  const expected=modes.includes(requested)?requested:'snake';
  const api=ctx.window.aioBonusArcade;
  assert.equal(api.mode,expected);
@@ -67,6 +69,8 @@ for(const requested of [...modes,'fortnite']){
    frames.delete(item[0]);item[1]((step+1)*120);
   }
  }
+ docEvents.keydown({key:'p',ctrlKey:true,preventDefault(){throw Error('Browser shortcut intercepted')}});
+ assert.equal(api.status(),'playing');
  get('pause').listeners.click();
  assert.equal(api.status(),'paused');
  assert.equal(get('overlay').hidden,false);

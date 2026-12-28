@@ -2,6 +2,7 @@
 (function(){
   'use strict';
   let staffRole = null;
+  let staffRefreshSerial=0;
   let videoOffset = 0;
   let videoHasMore = true;
   let videoBusy = false;
@@ -28,6 +29,7 @@
   };
 
   window.refreshAioStaffPanel = async function(){
+    const serial=++staffRefreshSerial;
     const panel=byId('aioStaffPanel');
     if(!panel)return;
     const status=byId('aioStaffStatus'),setup=byId('aioStaffOwnerSetup'),controls=byId('aioStaffControls');
@@ -39,9 +41,12 @@
     setup?.classList.add('hidden');
     controls?.classList.add('hidden');
     staffRole=null;
+    byId('aioStaffList')?.replaceChildren();
     if(typeof supabaseClient==='undefined'||!supabaseClient||typeof currentUser==='undefined'||!currentUser)return;
     try{
-      const {data,error}=await supabaseClient.from('staff_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
+      const userId=currentUser.id;
+      const {data,error}=await supabaseClient.from('staff_roles').select('role').eq('user_id',userId).maybeSingle();
+      if(serial!==staffRefreshSerial||currentUser?.id!==userId)return;
       if(error){
         if(status)status.textContent='Could not verify staff permissions. The management panel remains hidden.';
         return;
@@ -57,8 +62,10 @@
       panel.classList.remove('hidden');
       await window.loadAioStaffList();
     }catch(error){
+      if(serial!==staffRefreshSerial)return;
       staffRole=null;
       panel.classList.add('hidden');
+      ownerStudioButton?.classList.add('hidden');
       setup?.classList.add('hidden');
       controls?.classList.add('hidden');
       if(status)status.textContent='Could not verify staff permissions. The management panel remains hidden.';
@@ -67,7 +74,7 @@
   };
 
   window.copyAioOwnerSetup = async function(){
-    if(typeof currentUser==='undefined'||!currentUser)return;
+    if(staffRole!=='owner'||typeof currentUser==='undefined'||!currentUser)return;
     const sql="insert into public.staff_roles (user_id, role) values ('"+currentUser.id+"'::uuid, 'owner') on conflict (user_id) do update set role = 'owner';";
     try{await navigator.clipboard.writeText(sql);toast('Owner setup SQL copied. Run it in the XBT Supabase SQL Editor as a project administrator.');}
     catch{toast('Clipboard unavailable. Your account ID is shown above.');}
@@ -76,6 +83,8 @@
   window.loadAioStaffList = async function(){
     const box=byId('aioStaffList');
     if(!box||staffRole!=='owner'||typeof supabaseClient==='undefined'||!supabaseClient)return;
+    const ownerId=typeof currentUser!=='undefined'?currentUser?.id:null;
+    if(!ownerId)return;
     box.textContent='Loading staff…';
     const result=await supabaseClient.from('staff_roles').select('user_id,role,created_at').order('created_at',{ascending:false});
     if(result.error){box.textContent='Could not load staff: '+result.error.message;return;}
@@ -85,6 +94,7 @@
       const p=await supabaseClient.from('profiles').select('id,username').in('id',rows.map(r=>r.user_id));
       if(!p.error)profiles=p.data||[];
     }
+    if(staffRole!=='owner'||currentUser?.id!==ownerId)return;
     const names=new Map(profiles.map(p=>[p.id,p.username]));
     box.replaceChildren();
     if(!rows.length){box.textContent='No staff roles assigned yet.';return;}
@@ -171,6 +181,7 @@
         box.querySelectorAll('video[data-video-src]:not([data-source-attached])').forEach(video=>{
           const rect=video.getBoundingClientRect();
           if(rect.bottom>=0&&rect.top<=window.innerHeight)prepareGalleryVideo(video);
+          else{video.tabIndex=0;video.addEventListener('focus',()=>prepareGalleryVideo(video),{once:true});video.addEventListener('pointerdown',()=>prepareGalleryVideo(video),{once:true})}
         });
       }
       if(reset&&!rows.length){const empty=document.createElement('div');empty.className='aio-video-empty';empty.textContent='No videos have been uploaded yet. Sign in and post an MP4 in Community to get started.';box.append(empty);}

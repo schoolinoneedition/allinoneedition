@@ -51,7 +51,8 @@
   return {...config};
  }
  function removeNotice(node,immediate=false){
-  if(!node||node.dataset.leaving==='1')return;
+  if(!node)return;
+  if(node.dataset.leaving==='1'){if(immediate)node.remove();return}
   const timeout=timers.get(node);
   if(timeout)clearTimeout(timeout);
   timers.delete(node);
@@ -106,7 +107,7 @@
   if(london.minutes>=890&&london.minutes<930&&once('aio-hometime-soon-'+london.date))
    notify('Nearly hometime','40 minutes or less until 15:30 (UK time).');
   if(london.minutes>=930&&london.minutes<960&&once('aio-hometime-now-'+london.date))
-   notify('Hometime','It is 15:30 in the UK. Enjoy the rest of your day!');
+   notify('Hometime','It is after 15:30 in the UK. Enjoy the rest of your day!');
  }
  function preview(theme){
   return notify('Your notification preview','Floating alerts appear here with the selected cover.',{force:true,theme});

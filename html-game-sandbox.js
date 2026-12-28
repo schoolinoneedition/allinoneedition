@@ -38,10 +38,11 @@
  }
  function loadIntoFrame(frame,html){
   if(!frame)throw Error('The game player is unavailable.');
+  const document = renderDocument(html);
   frame.setAttribute('sandbox','allow-scripts allow-pointer-lock');
   frame.setAttribute('referrerpolicy','no-referrer');
   frame.removeAttribute('src');
-  frame.srcdoc=renderDocument(html);
+  frame.srcdoc=document;
  }
  function clearFrame(frame){
   if(!frame)return;

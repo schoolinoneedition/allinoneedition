@@ -98,7 +98,8 @@
       description.textContent = 'Try another type of game or use the full catalogue.';
       meta.textContent = 'No matching catalogue entries';
       play.disabled = true;
-      next.disabled = true;
+      next.disabled = false;
+      next.textContent = 'Try again';
       window.aioGameShelf?.sync();
       return null;
     }
@@ -117,6 +118,7 @@
     meta.textContent = (selected.cat || 'Browser game') + (played(selected) ? ' · Previously opened' : ' · New to you');
     play.disabled = false;
     next.disabled = false;
+    next.textContent = 'Pick another';
     window.aioGameShelf?.sync();
     return selected;
   }
@@ -128,7 +130,7 @@
   play.addEventListener('click', () => {
     const games = catalogue();
     const index = games.indexOf(selected);
-    if (index >= 0 && typeof openGame === 'function') {
+    if (index >= 0 && usable(selected) && typeof openGame === 'function') {
       openGame(index);
     } else {
       title.textContent = 'That game is no longer available';

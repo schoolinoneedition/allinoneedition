@@ -49,6 +49,8 @@ for(const selected of ['slide','xo','memory']){
   assert.equal(api.solved(values),false,'Slide board is actually scrambled');
   const nums=values.filter(n=>n!==0),inversions=nums.reduce((n,x,i)=>n+nums.slice(i+1).filter(y=>x>y).length,0);
   assert.equal(inversions%2,0,'Slide puzzle scramble remains solvable');
+  events.keydown({key:'ArrowLeft',altKey:true,preventDefault(){throw Error('Browser navigation intercepted')}});
+  assert.equal(api.getState().moves,0);
   const gap=values.indexOf(0),neighbor=[...values.keys()].find(i=>api.adjacent(i,gap));
   get('grid').children[neighbor].listeners.click();
   assert.equal(api.getState().moves,1);
@@ -62,15 +64,26 @@ for(const selected of ['slide','xo','memory']){
   const timer=[...timeouts.values()][0];timer.fn();
   assert.equal(api.getState().values.filter(Boolean).length,2);
   assert.equal(api.getState().pending,false);
+  timeouts.clear();
+  while(!api.getState().ended){
+   const slot=api.getState().values.findIndex(v=>!v);
+   get('grid').children[slot].listeners.click();
+   if(api.getState().pending){const [id,timer]=[...timeouts.entries()][0];timeouts.delete(id);timer.fn()}
+  }
+  assert.match(get('status').textContent,/won|Draw/);
+  assert.ok(get('grid').children.every(cell=>cell.disabled));
  }
  if(selected==='memory'){
   assert.equal(api.getState().level,1);
   assert.equal(api.getState().pending,true,'Inputs blocked while sequence is showing');
+  const [litTimer,litCallback]=[...timeouts.entries()][0];timeouts.delete(litTimer);litCallback.fn();
+  assert.equal(get('grid').children.filter(cell=>cell.attrs['aria-label'].includes('highlighted')).length,1);
   env.document.hidden=true;
   events.visibilitychange();
   assert.equal(timeouts.size,0,'Switching away clears sequence timers');
   get('restart').listeners.click();
   assert.equal(api.getState().level,1);
+  assert.equal(timeouts.size,3,'Restart must replay exactly one tile at level one');
  }
  get('restart').listeners.click();
  assert.equal(get('grid').children.length,9);

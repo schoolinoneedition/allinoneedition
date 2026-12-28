@@ -58,7 +58,7 @@
    const cell=document.createElement('button');
    cell.type='button';cell.className='cell';
    cell.dataset.index=String(i);
-   cell.setAttribute('aria-label','Tile '+(i+1)+': '+(mode==='slide'?(value||'empty'):mode==='xo'?(value||'empty'):'pattern tile'));
+   cell.setAttribute('aria-label','Tile '+(i+1)+': '+(mode==='slide'?(value||'empty'):mode==='xo'?(value||'empty'):(lit===i?'highlighted pattern tile':'pattern tile')));
    if(mode==='slide'){
     cell.textContent=value===0?'':String(value);
     if(value===0){cell.classList.add('empty');cell.disabled=true}
@@ -103,7 +103,7 @@
   schedule(()=>{if(!ended){pending=false;show('Your turn: repeat '+memorySeq.length+' tiles in order.');render()}},delay+300);
  }
  function reset(){
-  clearTimers();ended=false;pending=false;memoryInput=0;level=0;values=[];
+  clearTimers();ended=false;pending=false;memoryInput=0;level=0;values=[];memorySeq=[];
   if(mode==='slide'){newSlide();return}
   if(mode==='xo'){
    values=Array(9).fill('');moves=0;setScore(0);
@@ -111,6 +111,11 @@
   }
   values=Array(9).fill('');
   nextMemory();
+ }
+ function finishXO(outcome){
+  ended=true;pending=false;
+  show(outcome==='draw'?'Draw! Start a new round.':outcome==='X'?'You won! Start a new round.':'Computer won. Start a new round.');
+  render();
  }
  function choose(index){
   if(ended||pending||index<0||index>8)return;
@@ -155,7 +160,7 @@
  document.getElementById('restart').addEventListener('click',reset);
  document.getElementById('hint').addEventListener('click',()=>show(cfg.description));
  document.addEventListener('keydown',event=>{
-  if(mode!=='slide'||ended)return;
+  if(mode!=='slide'||ended||event.ctrlKey||event.metaKey||event.altKey)return;
   const gap=values.indexOf(0);
   const targets={ArrowLeft:gap%3<2?gap+1:-1,ArrowRight:gap%3>0?gap-1:-1,
    ArrowUp:gap<6?gap+3:-1,ArrowDown:gap>2?gap-3:-1};

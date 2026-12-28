@@ -19,7 +19,7 @@
  const overlay=$('overlay'),overlayTitle=$('overlayTitle'),overlayText=$('overlayText'),play=$('play');
  const bestKey='aio-bonus-best-'+mode;
  let high=0;
- try{high=Math.max(0,Number(localStorage.getItem(bestKey))||0)}catch{}
+ try{const stored=Number(localStorage.getItem(bestKey));if(Number.isSafeInteger(stored)&&stored>=0)high=stored}catch{}
  $('best').textContent=String(high);
  let state='ready',game={},lastFrame=0,raf=0,held=new Set(),touch=null;
  let score=0;
@@ -143,7 +143,7 @@
   if(!vector)return;
   if(mode==='snake'){
    if(game.turnLocked)return;
-   if(vector.x===-game.dir.x&&vector.y===-game.dir.y)return;
+   if((vector.x===-game.dir.x&&vector.y===-game.dir.y)||(vector.x===game.dir.x&&vector.y===game.dir.y))return;
    game.next=vector;game.turnLocked=true;
   }else if(mode==='merge')mergeMove(dir);
   else if(vector.x!==0){
@@ -175,8 +175,9 @@
   game.basketX=clamp(game.basketX+moving*370*dt,35,W-35);
   if(game.spawn>=.65){game.spawn=0;game.drops.push({x:25+Math.random()*(W-50),y:-30,kind:Math.random()<.72?'good':'bad',speed:160+game.clock*2+randint(50)})}
   for(const drop of game.drops){
+   const previousY=drop.y;
    drop.y+=drop.speed*dt;
-   if(drop.y>=530&&drop.y<=550&&Math.abs(drop.x-game.basketX)<43){
+   if(drop.y>=530&&previousY<=550&&Math.abs(drop.x-game.basketX)<43){
     drop.done=true;
     if(drop.kind==='good'){updateScore(score+10);announce('Collected energy, score '+score)}
     else{game.lives--;announce('Avoid red energy. Lives '+game.lives)}
@@ -195,7 +196,7 @@
   if(mode==='snake'){
    game.acc+=dt;
    const every=Math.max(.075,.16-score/1500);
-   if(game.acc>=every){game.acc=0;snakeStep()}
+   if(game.acc>=every){game.acc-=every;snakeStep()}
   }
   if(mode==='orbit')updateOrbit(dt);
   if(mode==='catch')updateCatch(dt);
@@ -268,12 +269,13 @@
   if(mode==='catch')drawCatch();
  }
  document.addEventListener('keydown',event=>{
-  const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down'}[event.key];
+  if(event.ctrlKey||event.metaKey||event.altKey)return;
+  const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down'}[event.key.length===1?event.key.toLowerCase():event.key];
   if(direction){event.preventDefault();if(event.repeat&&mode==='merge')return;steer(direction)}
-  if(event.key===' '||event.key.toLowerCase()==='p'){event.preventDefault();if(state==='ready'||state==='ended')reset();else pause()}
+  if(event.key===' '||event.key.toLowerCase()==='p'){event.preventDefault();if(event.repeat)return;if(state==='ready'||state==='ended')reset();else pause()}
  });
  document.addEventListener('keyup',event=>{
-  const dir={ArrowLeft:'left',ArrowRight:'right',a:'left',d:'right'}[event.key];
+  const dir={ArrowLeft:'left',ArrowRight:'right',a:'left',d:'right'}[event.key.length===1?event.key.toLowerCase():event.key];
   if(dir)held.delete(dir);
  });
  for(const button of document.querySelectorAll('[data-dir]')){
@@ -305,6 +307,7 @@
  $('restart').addEventListener('click',reset);
  $('pause').addEventListener('click',()=>state==='ready'||state==='ended'?reset():pause());
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()});
+ window.addEventListener('blur',()=>{held.clear();touch=null});
  window.addEventListener('pagehide',()=>{cancel();held.clear()});
  updateScore(0);
  showOverlay('Ready for '+cfg.title+'?',cfg.hint,'Play '+cfg.title);

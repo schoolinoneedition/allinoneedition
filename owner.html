@@ -202,6 +202,7 @@ let selectedHtmlFile=null;
 const HTML_LIMIT=524288;
 function setSelectedHtmlFile(file){
  selectedHtmlFile=null;
+ $('htmlFileName').textContent='No valid file selected';
  $('htmlPreviewBox').hidden=true;
  window.AioHtmlGameSandbox?.clearFrame($('htmlPreviewFrame'));
  $('htmlPreviewFrame').src='about:blank';
@@ -227,7 +228,9 @@ async function readSelectedHtml(){
 }
 async function previewHtmlGame(){
  try{
+  const file=selectedHtmlFile;
   const html=await readSelectedHtml();
+  if(selectedHtmlFile!==file)return;
   const frame=$('htmlPreviewFrame');
   window.AioHtmlGameSandbox.loadIntoFrame(frame,html);
   $('htmlPreviewBox').hidden=false;
@@ -257,6 +260,8 @@ async function publishHtmlGame(event){
   $('htmlGameForm').reset();
   $('htmlFileName').textContent='No file selected';
   $('htmlPreviewBox').hidden=true;
+  window.AioHtmlGameSandbox?.clearFrame($('htmlPreviewFrame'));
+  $('htmlPreviewFrame').src='about:blank';
   $('htmlPreviewBtn').disabled=true;
   await loadHtmlGames();
  }catch(error){status('htmlUploadStatus','Could not publish: '+(error.message||'Unknown error'),'error')}

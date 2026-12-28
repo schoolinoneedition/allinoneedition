@@ -18,7 +18,7 @@
   const KEY = 'aio-game-shelf-v1';
   const MAX = 24;
   const DANGER = /\b(horror|slender|haunted|scary|creepy|gore|bloodbath|zombie|jumpscare|nightmare|terror)\b/i;
-  let expanded = false;
+  let expanded = false, shareRequest = 0;
 
   function catalogue() {
     try { return typeof GAMES !== 'undefined' && Array.isArray(GAMES) ? GAMES : []; }
@@ -26,7 +26,7 @@
   }
   function validGame(game) {
     if (!game || typeof game.url !== 'string' || typeof game.name !== 'string') return false;
-    if (!game.url || !game.name || DANGER.test([game.name, game.cat, ...(Array.isArray(game.tags) ? game.tags : [])].join(' '))) return false;
+    if (!game.url.trim() || game.url.length > 2200 || !game.name.trim() || DANGER.test([game.name, game.cat, ...(Array.isArray(game.tags) ? game.tags : [])].join(' '))) return false;
     try { return /^https?:$/.test(new URL(game.url, location.href).protocol); } catch { return false; }
   }
   function readSaved() {
@@ -99,13 +99,15 @@
   async function share(game) {
     const link = directLink(game);
     if (!link) return false;
+    const request = ++shareRequest;
     shareFallback.hidden = true;
     try {
       if (!navigator.clipboard?.writeText) throw Error('Clipboard unavailable');
       await navigator.clipboard.writeText(link);
-      note('Game link copied for ' + game.name + '.');
+      if (request === shareRequest) note('Game link copied for ' + game.name + '.');
       return true;
     } catch {
+      if (request !== shareRequest) return false;
       shareFallback.value = link;
       shareFallback.hidden = false;
       shareFallback.focus();
@@ -173,6 +175,16 @@
     } else {
       for (const game of (expanded ? existing : existing.slice(0, 5))) list.append(makeRow(game, true));
     }
+    const unavailable = saved.filter(url => !byUrl.has(url));
+    if (unavailable.length) {
+      const remove = makeButton('Remove unavailable saves (' + unavailable.length + ')', () => {
+        saved = saved.filter(url => byUrl.has(url));
+        if (!persist()) note('Browser storage is unavailable. Changes may not survive a refresh.');
+        else note('Unavailable saves removed.');
+        sync();
+      }, 'Remove unavailable games from queue');
+      list.append(remove);
+    }
     showMore.hidden = existing.length <= 5;
     showMore.textContent = expanded ? 'Show fewer' : 'Show all (' + existing.length + ')';
     recentList.replaceChildren();
@@ -196,5 +208,6 @@
   pickerShare.addEventListener('click', () => { void share(selectedPick()); });
   showMore.addEventListener('click', () => { expanded = !expanded; render(); });
   window.aioGameShelf = Object.freeze({ toggle, toggleFromCard, has, sync, share, directLink, saved: () => saved.slice() });
+  window.addEventListener('storage', event => { if (event.key === KEY || event.key === null) { saved = readSaved(); sync(); } });
   sync();
 })();
