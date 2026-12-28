@@ -51,7 +51,8 @@
   return {...config};
  }
  function removeNotice(node,immediate=false){
-  if(!node||node.dataset.leaving==='1')return;
+  if(!node)return;
+  if(node.dataset.leaving==='1'){if(immediate)node.remove();return}
   const timeout=timers.get(node);
   if(timeout)clearTimeout(timeout);
   timers.delete(node);
