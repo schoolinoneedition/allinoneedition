@@ -106,8 +106,8 @@
     write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{setStatus('Browser storage is unavailable. Your latest changes may not persist.')}}
   };
   const TASK_KEY='aio.study.tasks.v1',CARD_KEY='aio.study.cards.v1',THEME_KEY='aio.study.theme.v1';
-  let tasks=store.read(TASK_KEY,[]);if(!Array.isArray(tasks))tasks=[];
-  let cards=store.read(CARD_KEY,[]);if(!Array.isArray(cards))cards=[];
+  let tasks=store.read(TASK_KEY,[]);tasks=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t.id==='string'&&typeof t.text==='string'):[];
+  let cards=store.read(CARD_KEY,[]);cards=Array.isArray(cards)?cards.filter(c=>c&&typeof c.front==='string'&&typeof c.back==='string'):[];
   let cardIndex=0,cardFlipped=false;
   let mode='focus',duration=25*60,remaining=duration,endAt=0,timerId=null,completedRounds=0;
   const durations={focus:25*60,short:5*60,long:15*60};
