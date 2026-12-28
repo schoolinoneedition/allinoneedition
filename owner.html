@@ -227,7 +227,9 @@ async function readSelectedHtml(){
 }
 async function previewHtmlGame(){
  try{
+  const file=selectedHtmlFile;
   const html=await readSelectedHtml();
+  if(selectedHtmlFile!==file)return;
   const frame=$('htmlPreviewFrame');
   window.AioHtmlGameSandbox.loadIntoFrame(frame,html);
   $('htmlPreviewBox').hidden=false;
