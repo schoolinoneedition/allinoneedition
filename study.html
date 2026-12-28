@@ -139,7 +139,7 @@
     for(let i=0;i<4;i++){const dot=document.createElement('span');if(i<completedRounds)dot.className='done';$('roundDots').append(dot)}
   }
   $('timerStart').addEventListener('click',()=>{
-    if(timerId!==null){stopTimer();setStatus('Timer paused. Pick up where you left off.');renderTimer();return}
+    if(timerId!==null){tick();if(timerId===null)return;stopTimer();setStatus('Timer paused. Pick up where you left off.');renderTimer();return}
     if(remaining===0)remaining=duration;
     endAt=Date.now()+remaining*1000;timerId=setInterval(tick,250);setStatus(mode==='focus'?'Focus session in progress.':'Break in progress.');renderTimer();
   });
