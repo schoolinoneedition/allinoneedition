@@ -773,6 +773,7 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
   }
   function appendFeedSentinel(feed,autoLoad=true){
     if(!feed||!feedHasMore)return;
+    autoLoad=autoLoad&&('IntersectionObserver' in window);
     const sentinel=document.createElement(autoLoad?'div':'button');
     if(!autoLoad)sentinel.type='button';
     sentinel.id='feedLoadMore';
