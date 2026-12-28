@@ -7,7 +7,7 @@
  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
  const cloudTitles=Object.freeze({fortnite:'Fortnite',roblox:'Roblox'});
  const cloudLinks=Object.freeze({fortnite:'https://www.xbox.com/en-GB/play/games/fortnite/BT5P2X999VH2',roblox:'https://www.easyfun.gg/cloud-games/roblox.html'});
- let cloudActivity='';
+ let cloudActivity='',capturePending=false;
  const participantId=crypto.randomUUID();
  const outgoing=new Map(),incoming=new Map(),earlyCandidates=new Map();
  const chatLog=[],mutedPeers=new Set(),lastMessages=new Map();let sentAt=0;
@@ -235,8 +235,9 @@
  }
  window.togglePartyShare=async function(){
   if(!isLive())return showToast('Join a party first.');if(stream){stopShare();return}
+  if(capturePending)return showToast('A screen selection is already open.');
   if(!navigator.mediaDevices?.getDisplayMedia)return showToast('Screen sharing is not available in this browser. Try a desktop browser.');
-  try{const captured=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:20,max:30}},audio:true});if(!isLive()){captured.getTracks().forEach(t=>t.stop());return}stream=captured;shareId=crypto.randomUUID();const video=stream.getVideoTracks()[0];if(!video){stopShare();return}video.onended=stopShare;addVideo('local',stream,'Your screen',true);startFallback();setText('partyShareStatus','Sharing your selected screen with this party.');$('partyShareButton').textContent='Stop sharing';safeTrack();for(const peer of Object.keys(members))if(peer!==participantId)startOutbound(peer)}catch(error){if(error?.name!=='NotAllowedError')showToast('Screen sharing could not start in this browser.')}
+  capturePending=true;try{const captured=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:20,max:30}},audio:true});if(!isLive()){captured.getTracks().forEach(t=>t.stop());return}stream=captured;shareId=crypto.randomUUID();const video=stream.getVideoTracks()[0];if(!video){stopShare();return}video.onended=stopShare;addVideo('local',stream,'Your screen',true);startFallback();setText('partyShareStatus','Sharing your selected screen with this party.');$('partyShareButton').textContent='Stop sharing';safeTrack();for(const peer of Object.keys(members))if(peer!==participantId)startOutbound(peer)}catch(error){if(error?.name!=='NotAllowedError')showToast('Screen sharing could not start in this browser.')}finally{capturePending=false}
  };
  // New rooms keep meetings available to guests using the same per-tab identity.
  openMeeting=async function(){return legacyOpenMeeting()};
