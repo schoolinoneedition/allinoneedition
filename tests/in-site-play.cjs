@@ -47,7 +47,9 @@ assert.equal(ctx.window.aioInSitePlay.isAllowed('fortnite'),false,'Do not misrep
 assert.equal(ctx.window.aioInSitePlay.isAllowed('roblox'),false,'Do not misrepresent Roblox as an embedded game');
 assert.equal(ctx.window.aioInSitePlay.isAllowed('javascript:alert(1)'),false);
 assert.equal(ctx.window.aioInSitePlay.open('fortnite'),false);
+assert.equal(grid.insertedBefore.children[0].children[2].children[2].disabled,true);
 assert.equal(ctx.window.aioInSitePlay.open('meteor'),true);
+assert.equal(grid.insertedBefore.children[0].children[2].children[2].disabled,false);
 const section=grid.insertedBefore;
 const player=section.children[2],viewport=player.children[1],status=player.children[2],picks=section.children[1],loading=player.children[3];
 assert.equal(player.hidden,false,'The player must become visible');

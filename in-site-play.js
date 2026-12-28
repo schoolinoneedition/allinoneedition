@@ -99,7 +99,8 @@
  section.appendChild(providerNotice);
  cloudCards.before(section);
 
- let active='',loadTimer=0,frame=null;
+ let active='',loadTimer=0,frame=null,lastPlayed='';
+ again.disabled=true;
  const stopTimer=()=>{clearTimeout(loadTimer);loadTimer=0};
  const setStatus=message=>{status.textContent=message};
  function open(id){
@@ -147,6 +148,7 @@
    }
   },12000);
   last.textContent='Playing here: '+game.title;
+  lastPlayed=id;again.disabled=false;
   try{localStorage.setItem(key,id)}catch{}
   stage.scrollIntoView?.({behavior:reduced?'auto':'smooth',block:'nearest'});
   return true;
@@ -177,7 +179,7 @@
  });
  try{
   const previous=localStorage.getItem(key),game=allowed(previous);
-  if(game)last.textContent='Last played here: '+game.title;
+  if(game){lastPlayed=game.id;again.disabled=false;last.textContent='Last played here: '+game.title;}
  }catch{}
  function updateDiscovery(){
   const term=String(search.value||'').trim().toLocaleLowerCase();
@@ -202,8 +204,7 @@
   open(next.id);
  });
  again.addEventListener('click',()=>{
-  try{const recent=localStorage.getItem(key);if(allowed(recent))open(recent)}
-  catch{}
+  if(allowed(lastPlayed))open(lastPlayed);
  });
  window.addEventListener('pagehide',stopTimer,{once:true});
  window.aioInSitePlay={open,close:stop,isAllowed:id=>!!allowed(id),gameUrl};
