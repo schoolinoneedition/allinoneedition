@@ -49,6 +49,8 @@ for(const selected of ['slide','xo','memory']){
   assert.equal(api.solved(values),false,'Slide board is actually scrambled');
   const nums=values.filter(n=>n!==0),inversions=nums.reduce((n,x,i)=>n+nums.slice(i+1).filter(y=>x>y).length,0);
   assert.equal(inversions%2,0,'Slide puzzle scramble remains solvable');
+  events.keydown({key:'ArrowLeft',altKey:true,preventDefault(){throw Error('Browser navigation intercepted')}});
+  assert.equal(api.getState().moves,0);
   const gap=values.indexOf(0),neighbor=[...values.keys()].find(i=>api.adjacent(i,gap));
   get('grid').children[neighbor].listeners.click();
   assert.equal(api.getState().moves,1);
