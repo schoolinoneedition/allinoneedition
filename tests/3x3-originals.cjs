@@ -71,6 +71,7 @@ for(const selected of ['slide','xo','memory']){
   assert.equal(timeouts.size,0,'Switching away clears sequence timers');
   get('restart').listeners.click();
   assert.equal(api.getState().level,1);
+  assert.equal(timeouts.size,3,'Restart must replay exactly one tile at level one');
  }
  get('restart').listeners.click();
  assert.equal(get('grid').children.length,9);

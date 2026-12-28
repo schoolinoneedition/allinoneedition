@@ -103,7 +103,7 @@
   schedule(()=>{if(!ended){pending=false;show('Your turn: repeat '+memorySeq.length+' tiles in order.');render()}},delay+300);
  }
  function reset(){
-  clearTimers();ended=false;pending=false;memoryInput=0;level=0;values=[];
+  clearTimers();ended=false;pending=false;memoryInput=0;level=0;values=[];memorySeq=[];
   if(mode==='slide'){newSlide();return}
   if(mode==='xo'){
    values=Array(9).fill('');moves=0;setScore(0);
