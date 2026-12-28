@@ -24,7 +24,11 @@
       const hour=new Date().getHours();
       const salutation=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
       if(!el){el=document.createElement('div');el.id='aioGreeting';el.setAttribute('role','status');const top=document.querySelector('#topbar .top');const brand=top?.querySelector('.brand');if(top&&brand)brand.after(el);else top?.prepend(el)}
-      if(el)el.innerHTML='<span class="aio-greeting-dot" aria-hidden="true"></span><span>'+salutation+', '+name+'</span>';
+      if(el){
+        const dot=document.createElement('span');dot.className='aio-greeting-dot';dot.setAttribute('aria-hidden','true');
+        const message=document.createElement('span');message.textContent=salutation+', '+name;
+        el.replaceChildren(dot,message);
+      }
     }catch(error){console.debug('Greeting unavailable',error)}
   };
   window.aioRefreshGreeting=greeting;
