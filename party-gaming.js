@@ -73,7 +73,7 @@
   if(Date.now()-sentAt<800)return showToast('Send messages a little slower.');
   sentAt=Date.now();const entry={id:crypto.randomUUID(),from:participantId,text:message};
   appendMessage(entry);if(input)input.value='';
-  Promise.resolve(send('party-chat',entry)).catch(()=>showToast('Message could not be sent.'));
+  Promise.resolve(send('party-chat',entry)).then(status=>{if(status!=='ok')showToast('Message could not be sent.')}).catch(()=>showToast('Message could not be sent.'));
  };
  function safeTrack(){
   if(!channel||!isLive())return;
