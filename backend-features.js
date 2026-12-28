@@ -2,6 +2,7 @@
 (function(){
   'use strict';
   let staffRole = null;
+  let staffRefreshSerial=0;
   let videoOffset = 0;
   let videoHasMore = true;
   let videoBusy = false;
@@ -28,6 +29,7 @@
   };
 
   window.refreshAioStaffPanel = async function(){
+    const serial=++staffRefreshSerial;
     const panel=byId('aioStaffPanel');
     if(!panel)return;
     const status=byId('aioStaffStatus'),setup=byId('aioStaffOwnerSetup'),controls=byId('aioStaffControls');
@@ -41,7 +43,9 @@
     staffRole=null;
     if(typeof supabaseClient==='undefined'||!supabaseClient||typeof currentUser==='undefined'||!currentUser)return;
     try{
-      const {data,error}=await supabaseClient.from('staff_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
+      const userId=currentUser.id;
+      const {data,error}=await supabaseClient.from('staff_roles').select('role').eq('user_id',userId).maybeSingle();
+      if(serial!==staffRefreshSerial||currentUser?.id!==userId)return;
       if(error){
         if(status)status.textContent='Could not verify staff permissions. The management panel remains hidden.';
         return;
@@ -57,8 +61,10 @@
       panel.classList.remove('hidden');
       await window.loadAioStaffList();
     }catch(error){
+      if(serial!==staffRefreshSerial)return;
       staffRole=null;
       panel.classList.add('hidden');
+      ownerStudioButton?.classList.add('hidden');
       setup?.classList.add('hidden');
       controls?.classList.add('hidden');
       if(status)status.textContent='Could not verify staff permissions. The management panel remains hidden.';
