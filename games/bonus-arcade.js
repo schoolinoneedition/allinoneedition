@@ -195,7 +195,7 @@
   if(mode==='snake'){
    game.acc+=dt;
    const every=Math.max(.075,.16-score/1500);
-   if(game.acc>=every){game.acc=0;snakeStep()}
+   if(game.acc>=every){game.acc-=every;snakeStep()}
   }
   if(mode==='orbit')updateOrbit(dt);
   if(mode==='catch')updateCatch(dt);
