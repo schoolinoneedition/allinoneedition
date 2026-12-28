@@ -12,6 +12,7 @@
 :root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark;--bg:#111927;--panel:#1a273b;--line:#374963;--ink:#f4f7fe;--muted:#c7d4e8;--link:#a9c7ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,rgba(96,123,210,.16),transparent 40%),var(--bg);color:var(--ink)}a{color:var(--link)}a:focus-visible{outline:3px solid #b1cdff;outline-offset:3px}header{border-bottom:1px solid var(--line);background:#141e2e}nav{max-width:990px;margin:auto;padding:18px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}nav a{font-size:14px;font-weight:750;text-decoration:none}.brand{font-size:18px;color:#fff;margin-right:auto}
 main{max-width:840px;margin:0 auto;padding:clamp(24px,5vw,60px) 20px 75px}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.035em;line-height:1.1;margin:6px 0 16px}h2{font-size:22px;margin:0 0 10px}p,li{line-height:1.75;color:var(--muted);font-size:15px}section{padding:23px 0;border-bottom:1px solid var(--line)}.kicker{color:#a8c4fc;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:900}.intro{font-size:17px;max-width:740px}.notice{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px 20px;margin-top:20px}.notice p{margin:0}footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 20px;border-top:1px solid var(--line)}@media(max-width:600px){nav{gap:12px}.brand{width:100%}}
+.aio-skip-link{position:fixed;top:12px;left:12px;z-index:9999;transform:translateY(-200%);padding:12px 16px;border-radius:8px;background:#fff;color:#101522;font-weight:700;box-shadow:0 2px 12px #0006}.aio-skip-link:focus{transform:translateY(0);outline:3px solid #5a8bff;outline-offset:3px}
 </style>
 <!-- Web Analytics is enabled separately in the hosting dashboard. -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
@@ -21,8 +22,9 @@ main{max-width:840px;margin:0 auto;padding:clamp(24px,5vw,60px) 20px 75px}h1{fon
      crossorigin="anonymous"></script>
 </head>
 <body>
+<a class="aio-skip-link" href="#main-content">Skip to main content</a>
 <header><nav aria-label="Main navigation"><a class="brand" href="/">All in One Edition</a><a href="/browser-games">Games</a><a href="/anime">Watch</a><a href="/social">Social</a><a href="/about">About</a></nav></header>
-<main>
+<main id="main-content" tabindex="-1">
 <span class="kicker">Website information · 17 November 2026</span>
 <h1>Privacy & cookies</h1>
 <p class="intro">This page explains the main kinds of data involved when using All in One Edition. It is a public description of the website's features, not a substitute for the account owner's full privacy and legal review.</p>
