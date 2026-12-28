@@ -257,6 +257,8 @@ async function publishHtmlGame(event){
   $('htmlGameForm').reset();
   $('htmlFileName').textContent='No file selected';
   $('htmlPreviewBox').hidden=true;
+  window.AioHtmlGameSandbox?.clearFrame($('htmlPreviewFrame'));
+  $('htmlPreviewFrame').src='about:blank';
   $('htmlPreviewBtn').disabled=true;
   await loadHtmlGames();
  }catch(error){status('htmlUploadStatus','Could not publish: '+(error.message||'Unknown error'),'error')}
