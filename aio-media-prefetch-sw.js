@@ -61,7 +61,7 @@ async function aioReadLimitedBlob(response,maxBytes){
 }
 
 async function aioStoreMedia(cache,url,response,maxFileBytes,remainingBytes,limitBytes){
-  if(!response?.ok||response.type==='opaque')return 0;
+  if(!response?.ok||response.status!==200||response.type==='opaque'||response.headers.has('content-range'))return 0;
   const declared=Number(response.headers.get('content-length')||0);
   if(declared>maxFileBytes||declared>remainingBytes){
     try{await response.body?.cancel()}catch{}
