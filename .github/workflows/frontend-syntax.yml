@@ -47,6 +47,7 @@ jobs:
       - name: Check appearance, auth, game and security wiring
         run: |
           node tests/frontend-contracts.cjs
+          node tests/language-nav.cjs
           node tests/elementor-work-mode.cjs
           node tests/owner-video-hub.cjs
           node tests/party-gaming.cjs
