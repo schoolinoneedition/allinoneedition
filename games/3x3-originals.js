@@ -112,6 +112,11 @@
   values=Array(9).fill('');
   nextMemory();
  }
+ function finishXO(outcome){
+  ended=true;pending=false;
+  show(outcome==='draw'?'Draw! Start a new round.':outcome==='X'?'You won! Start a new round.':'Computer won. Start a new round.');
+  render();
+ }
  function choose(index){
   if(ended||pending||index<0||index>8)return;
   if(mode==='slide'){

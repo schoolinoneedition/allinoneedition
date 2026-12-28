@@ -62,6 +62,14 @@ for(const selected of ['slide','xo','memory']){
   const timer=[...timeouts.values()][0];timer.fn();
   assert.equal(api.getState().values.filter(Boolean).length,2);
   assert.equal(api.getState().pending,false);
+  timeouts.clear();
+  while(!api.getState().ended){
+   const slot=api.getState().values.findIndex(v=>!v);
+   get('grid').children[slot].listeners.click();
+   if(api.getState().pending){const [id,timer]=[...timeouts.entries()][0];timeouts.delete(id);timer.fn()}
+  }
+  assert.match(get('status').textContent,/won|Draw/);
+  assert.ok(get('grid').children.every(cell=>cell.disabled));
  }
  if(selected==='memory'){
   assert.equal(api.getState().level,1);
