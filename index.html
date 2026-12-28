@@ -924,7 +924,8 @@ function imageLoaded(img){img.dataset.loaded='1';img.classList.remove('image-loa
 function hydrateImages(){document.querySelectorAll('img[data-candidates]').forEach(img=>{if(img.dataset.bound)return;img.dataset.bound='1';img.onerror=()=>useCardFallback(img);img.addEventListener('load',()=>imageLoaded(img),{passive:true});if(img.dataset.candidates){const list=img.dataset.candidates.split('|').filter(Boolean);if(list.length && (!img.getAttribute('src') || img.getAttribute('src')==='about:blank')){img.dataset.candidateIndex='0';img.src=list[0];}}});}
 function loadJSON(key,fallback){try{const raw=storage.getItem(key);return raw?JSON.parse(raw):fallback}catch{return fallback}}
 const NOTE_KEY='aio-notes-v2',TODO_KEY='aio-todos-v2',MUSIC_KEY='aio-music-v2';
-let notesData=loadJSON(NOTE_KEY,[]),todoData=loadJSON(TODO_KEY,[]),audioTracks=loadJSON(MUSIC_KEY,[]);
+function loadRecordList(key,valid){const data=loadJSON(key,[]);return Array.isArray(data)?data.filter(item=>item&&typeof item==='object'&&valid(item)):[];}
+let notesData=loadRecordList(NOTE_KEY,n=>Number.isSafeInteger(Number(n.id))&&typeof n.title==='string'&&typeof n.body==='string'),todoData=loadRecordList(TODO_KEY,t=>Number.isSafeInteger(Number(t.id))&&typeof t.text==='string'&&typeof t.done==='boolean'),audioTracks=loadJSON(MUSIC_KEY,[]);
 const GAME_PROGRESS_KEY='aio-game-progress-v4';let gameProgress=loadJSON(GAME_PROGRESS_KEY,{});let progressControlsEnabled=storage.getItem('aio-show-progress')==='1';let progressCardsEnabled=storage.getItem('aio-show-card-progress')==='1';function gameKey(g){return 'g_'+encodeURIComponent(g.url).replace(/%/g,'_')}
 const FAVOURITES_KEY='aio-game-favourites-v1';
 const savedFavourites=loadJSON(FAVOURITES_KEY,[]);
