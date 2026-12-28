@@ -41,6 +41,7 @@ for(const game of ['snake','merge','orbit','catch']){
  assert.equal(ctx.window.aioInSitePlay.isAllowed(game),true,'Every original bonus game is allowlisted: '+game);
  assert.equal(ctx.window.aioInSitePlay.gameUrl(game),'/games/bonus-arcade.html?game='+game);
 }
+assert.ok(grid.insertedBefore.children[1].children.every(el=>el.attributes['aria-pressed']==='false'));
 assert.equal(grid.insertedBefore.children[1].children.length,10,'Ten original in-site games appear');
 assert.equal(grid.insertedBefore.children[1].children[6].children[1].textContent,'NEW');
 assert.equal(ctx.window.aioInSitePlay.isAllowed('fortnite'),false,'Do not misrepresent Fortnite as an embedded game');

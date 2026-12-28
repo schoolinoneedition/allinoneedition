@@ -61,6 +61,7 @@
  for(const game of originals){
   const button=makeButton(game.title,'aio-in-site-pick');
   button.dataset.aioGame=game.id;
+  button.setAttribute('aria-pressed','false');
   const category=make('small','',game.kind);
   button.appendChild(category);
   if(game.bonus)button.appendChild(make('span','aio-in-site-new','NEW'));
