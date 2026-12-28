@@ -143,7 +143,7 @@
   if(!vector)return;
   if(mode==='snake'){
    if(game.turnLocked)return;
-   if(vector.x===-game.dir.x&&vector.y===-game.dir.y)return;
+   if((vector.x===-game.dir.x&&vector.y===-game.dir.y)||(vector.x===game.dir.x&&vector.y===game.dir.y))return;
    game.next=vector;game.turnLocked=true;
   }else if(mode==='merge')mergeMove(dir);
   else if(vector.x!==0){
