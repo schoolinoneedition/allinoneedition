@@ -270,7 +270,7 @@
  document.addEventListener('keydown',event=>{
   const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down'}[event.key];
   if(direction){event.preventDefault();if(event.repeat&&mode==='merge')return;steer(direction)}
-  if(event.key===' '||event.key.toLowerCase()==='p'){event.preventDefault();if(state==='ready'||state==='ended')reset();else pause()}
+  if(event.key===' '||event.key.toLowerCase()==='p'){event.preventDefault();if(event.repeat)return;if(state==='ready'||state==='ended')reset();else pause()}
  });
  document.addEventListener('keyup',event=>{
   const dir={ArrowLeft:'left',ArrowRight:'right',a:'left',d:'right'}[event.key];
