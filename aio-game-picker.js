@@ -128,7 +128,7 @@
   play.addEventListener('click', () => {
     const games = catalogue();
     const index = games.indexOf(selected);
-    if (index >= 0 && typeof openGame === 'function') {
+    if (index >= 0 && usable(selected) && typeof openGame === 'function') {
       openGame(index);
     } else {
       title.textContent = 'That game is no longer available';
