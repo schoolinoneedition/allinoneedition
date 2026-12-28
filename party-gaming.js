@@ -170,7 +170,7 @@
   if(!isLive())return showToast('Join a party first.');
   try{await navigator.clipboard.writeText(currentParty.code);showToast('Party code copied')}catch{window.prompt('Copy party code:',currentParty.code)}
  };
- window.copyPartyInvite=async function(){if(!isLive())return showToast('Create or join a new party first.');const url=new URL(location.href);url.hash='party='+currentParty.code;try{await navigator.clipboard.writeText(url.href);showToast('Party invite copied')}catch{window.prompt('Copy this party invite:',url.href)}};
+ window.copyPartyInvite=async function(){if(!isLive())return showToast('Create or join a new party first.');const url=new URL('/',location.origin);url.hash='party='+currentParty.code;try{await navigator.clipboard.writeText(url.href);showToast('Party invite copied')}catch{window.prompt('Copy this party invite:',url.href)}};
  function addVideo(key,media,label,local){
   const grid=$('partyStreams');if(!grid)return;let tile=document.getElementById('party-video-'+key);
   if(!tile){tile=document.createElement('div');tile.id='party-video-'+key;tile.className='aio-party-stream';const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.controls=true;video.muted=true;tile.appendChild(video);const caption=document.createElement('strong');tile.appendChild(caption);grid.appendChild(tile)}
