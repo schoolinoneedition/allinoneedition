@@ -246,7 +246,7 @@
  if(input&&community){input.addEventListener('input',()=>{community.value=input.value});community.addEventListener('input',()=>{input.value=community.value});input.addEventListener('keydown',e=>{if(e.key==='Enter')joinPartyByCode()});community.addEventListener('keydown',e=>{if(e.key==='Enter')joinPartyByCode()})}
  try{const saved=localStorage.getItem('aio-party-name');if(saved&&$('partyGuestName'))$('partyGuestName').value=saved}catch{}
  const invite=new URLSearchParams(location.hash.slice(1)).get('party');if(invite&&codeFormat(invite).length===20){if(input)input.value=codeFormat(invite);if(community)community.value=codeFormat(invite);setTimeout(()=>{scrollToId('party-workspace');showToast('Party invite ready — add a name and join.')},800)}
- addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());for(const rec of outgoing.values())rec.pc.close();for(const rec of incoming.values())rec.pc.close()});
+ addEventListener('pagehide',()=>{stopShare();for(const key of [...outgoing.keys()])closeRecord(outgoing,key);for(const key of [...incoming.keys()]){closeRecord(incoming,key);removeVideo(key)}earlyCandidates.clear()});
  // Cloud gaming enhances the existing two launch cards without changing the catalogue.
  if(document.getElementById('cloud-gaming')&&document.head){
   const script=document.createElement('script');script.src='/cloud-gaming.js';script.defer=true;document.head.appendChild(script);
