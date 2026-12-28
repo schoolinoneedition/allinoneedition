@@ -19,7 +19,7 @@
  const overlay=$('overlay'),overlayTitle=$('overlayTitle'),overlayText=$('overlayText'),play=$('play');
  const bestKey='aio-bonus-best-'+mode;
  let high=0;
- try{high=Math.max(0,Number(localStorage.getItem(bestKey))||0)}catch{}
+ try{const stored=Number(localStorage.getItem(bestKey));if(Number.isSafeInteger(stored)&&stored>=0)high=stored}catch{}
  $('best').textContent=String(high);
  let state='ready',game={},lastFrame=0,raf=0,held=new Set(),touch=null;
  let score=0;

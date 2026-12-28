@@ -44,7 +44,9 @@ for(const requested of [...modes,'fortnite']){
    setItem:(key,value)=>storage.set(key,value)
   }
  };
+ storage.set('aio-bonus-best-'+(modes.includes(requested)?requested:'snake'),'Infinity');
  vm.runInNewContext(js,ctx);
+ assert.equal(get('best').textContent,'0');
  const expected=modes.includes(requested)?requested:'snake';
  const api=ctx.window.aioBonusArcade;
  assert.equal(api.mode,expected);
