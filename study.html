@@ -113,7 +113,7 @@
   const durations={focus:25*60,short:5*60,long:15*60};
   const labels={focus:'Focus time',short:'Short break',long:'Long break'};
   function setStatus(message){const status=$('timerStatus');if(status)status.textContent=message}
-  function id(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2)}
+  function id(){return typeof globalThis.crypto?.randomUUID==='function'?globalThis.crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2)}
   function stopTimer(){if(timerId!==null){clearInterval(timerId);timerId=null}endAt=0}
   function renderTimer(){
     const mins=Math.floor(remaining/60),secs=remaining%60;
