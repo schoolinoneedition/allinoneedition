@@ -47,11 +47,11 @@
   setText('partyChatStatus',value?'Live-only chat · Not saved':'Join a party to chat with guests.');
  }
  function appendMessage(message){
-  if(!message||typeof message.id!=='string'||typeof message.from!=='string'||typeof message.text!=='string'||message.text.length>240||!message.text.trim())return;
+  if(!message||typeof message.id!=='string'||!message.id||message.id.length>80||typeof message.from!=='string'||typeof message.text!=='string'||message.text.length>240||!message.text.trim())return;
   if(chatLog.some(entry=>entry.id===message.id)||mutedPeers.has(message.from))return;
   const peer=message.from===participantId?{username:name()}:(members[message.from]?.[0]||members[message.from]);
   if(!peer?.username)return;
-  chatLog.push({id:message.id.slice(0,80),from:message.from,name:String(peer.username).slice(0,24),text:message.text.trim()});if(chatLog.length>60)chatLog.shift();
+  chatLog.push({id:message.id,from:message.from,name:String(peer.username).slice(0,24),text:message.text.trim()});if(chatLog.length>60)chatLog.shift();
   const box=$('partyChatMessages');if(!box)return;box.replaceChildren();
   for(const entry of chatLog){
    const item=document.createElement('div');item.className='aio-party-chat-line'+(entry.from===participantId?' own':'');
