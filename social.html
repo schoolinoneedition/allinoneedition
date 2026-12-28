@@ -1221,6 +1221,7 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
   async function loadComments(postId){
     if(!client){$('commentsList').innerHTML='<div class="comments-empty">Cloud comments are unavailable right now.</div>';return;}
     const {data,error}=await client.from('social_comments').select('id,post_id,visitor_id,username,body,created_at').eq('post_id',postId).order('created_at',{ascending:true}).limit(300);
+    if(String(commentsForPost)!==String(postId))return;
     if(error){
       $('commentsList').innerHTML='<div class="comments-empty">Comments could not be loaded. Check your connection, then close and reopen comments to retry.</div>';
       setStatus('commentStatus','Comments could not be loaded: '+error.message,'bad');
