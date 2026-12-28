@@ -155,7 +155,7 @@
  document.getElementById('restart').addEventListener('click',reset);
  document.getElementById('hint').addEventListener('click',()=>show(cfg.description));
  document.addEventListener('keydown',event=>{
-  if(mode!=='slide'||ended)return;
+  if(mode!=='slide'||ended||event.ctrlKey||event.metaKey||event.altKey)return;
   const gap=values.indexOf(0);
   const targets={ArrowLeft:gap%3<2?gap+1:-1,ArrowRight:gap%3>0?gap-1:-1,
    ArrowUp:gap<6?gap+3:-1,ArrowDown:gap>2?gap-3:-1};
