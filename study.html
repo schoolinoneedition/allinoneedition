@@ -187,9 +187,11 @@
   $('themeToggle').addEventListener('click',()=>{
     const dark=!document.documentElement.classList.contains('dark');
     document.documentElement.classList.toggle('dark',dark);
+    $('themeToggle').setAttribute('aria-pressed',String(dark));
     try{localStorage.setItem(THEME_KEY,dark?'dark':'light')}catch{}
   });
   try{document.documentElement.classList.toggle('dark',localStorage.getItem(THEME_KEY)==='dark')}catch{}
+  $('themeToggle').setAttribute('aria-pressed',String(document.documentElement.classList.contains('dark')));
   $('todayLabel').textContent=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
   renderTimer();renderRounds();renderTasks();renderCard();
   document.addEventListener('visibilitychange',()=>{if(timerId!==null)tick()});
