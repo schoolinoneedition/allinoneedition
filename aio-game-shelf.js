@@ -18,7 +18,7 @@
   const KEY = 'aio-game-shelf-v1';
   const MAX = 24;
   const DANGER = /\b(horror|slender|haunted|scary|creepy|gore|bloodbath|zombie|jumpscare|nightmare|terror)\b/i;
-  let expanded = false;
+  let expanded = false, shareRequest = 0;
 
   function catalogue() {
     try { return typeof GAMES !== 'undefined' && Array.isArray(GAMES) ? GAMES : []; }
@@ -99,13 +99,15 @@
   async function share(game) {
     const link = directLink(game);
     if (!link) return false;
+    const request = ++shareRequest;
     shareFallback.hidden = true;
     try {
       if (!navigator.clipboard?.writeText) throw Error('Clipboard unavailable');
       await navigator.clipboard.writeText(link);
-      note('Game link copied for ' + game.name + '.');
+      if (request === shareRequest) note('Game link copied for ' + game.name + '.');
       return true;
     } catch {
+      if (request !== shareRequest) return false;
       shareFallback.value = link;
       shareFallback.hidden = false;
       shareFallback.focus();
