@@ -175,8 +175,9 @@
   game.basketX=clamp(game.basketX+moving*370*dt,35,W-35);
   if(game.spawn>=.65){game.spawn=0;game.drops.push({x:25+Math.random()*(W-50),y:-30,kind:Math.random()<.72?'good':'bad',speed:160+game.clock*2+randint(50)})}
   for(const drop of game.drops){
+   const previousY=drop.y;
    drop.y+=drop.speed*dt;
-   if(drop.y>=530&&drop.y<=550&&Math.abs(drop.x-game.basketX)<43){
+   if(drop.y>=530&&previousY<=550&&Math.abs(drop.x-game.basketX)<43){
     drop.done=true;
     if(drop.kind==='good'){updateScore(score+10);announce('Collected energy, score '+score)}
     else{game.lives--;announce('Avoid red energy. Lives '+game.lives)}
