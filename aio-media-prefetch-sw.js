@@ -43,17 +43,19 @@ async function aioReadLimitedBlob(response,maxBytes){
     const reader=response.body.getReader();
     const chunks=[];
     let size=0;
-    while(true){
-      const part=await reader.read();
-      if(part.done)break;
-      const chunk=part.value;
-      size+=chunk?.byteLength||0;
-      if(size>maxBytes){
-        try{await reader.cancel()}catch{}
-        return null;
+    try{
+      while(true){
+        const part=await reader.read();
+        if(part.done)break;
+        const chunk=part.value;
+        size+=chunk?.byteLength||0;
+        if(size>maxBytes){
+          try{await reader.cancel()}catch{}
+          return null;
+        }
+        chunks.push(chunk);
       }
-      chunks.push(chunk);
-    }
+    }finally{reader.releaseLock()}
     return size?new Blob(chunks,{type:response.headers.get('content-type')||'video/mp4'}):null;
   }
   const blob=await response.blob();
@@ -61,7 +63,7 @@ async function aioReadLimitedBlob(response,maxBytes){
 }
 
 async function aioStoreMedia(cache,url,response,maxFileBytes,remainingBytes,limitBytes){
-  if(!response?.ok||response.type==='opaque')return 0;
+  if(!response?.ok||response.status!==200||response.type==='opaque'||response.headers.has('content-range'))return 0;
   const declared=Number(response.headers.get('content-length')||0);
   if(declared>maxFileBytes||declared>remainingBytes){
     try{await response.body?.cancel()}catch{}
@@ -104,7 +106,7 @@ async function aioWarmBatch(event){
     if(await cache.match(url)){skipped++;continue;}
     try{
       // GET once: response headers let us reject large media before reading the body.
-      const response=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',cache:'force-cache'});
+      const response=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',cache:'force-cache',redirect:'error'});
       const size=await aioStoreMedia(cache,url,response,maxFile,maxBatch-downloadedBytes,maxCache);
       if(size){downloadedBytes+=size;warmed++}else skipped++;
     }catch(error){
@@ -115,6 +117,7 @@ async function aioWarmBatch(event){
 }
 
 async function aioServeCachedMedia(request,proxyUrl){
+  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
   const source=aioSafeMediaUrl(proxyUrl.searchParams.get('src'));
   if(!source)return new Response('Not found',{status:404});
   const cache=await caches.open(AIO_CACHE_NAME);
@@ -125,7 +128,7 @@ async function aioServeCachedMedia(request,proxyUrl){
     const range=request.headers.get('range');
     if(range)headers.set('range',range);
     try{
-      return await fetch(source,{method:request.method==='HEAD'?'HEAD':'GET',headers,mode:'cors',credentials:'omit'});
+      return await fetch(source,{method:request.method==='HEAD'?'HEAD':'GET',headers,mode:'cors',credentials:'omit',redirect:'error'});
     }catch{
       return new Response('Video is not cached and the source is unavailable.',{status:504});
     }

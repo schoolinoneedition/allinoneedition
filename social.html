@@ -643,12 +643,12 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
   function displayName(){
     const typed=String($('postName')?.value||'').trim();
     const cached=String(localStorage.getItem(STORAGE_KEYS.displayName)||'').trim();
-    return String(currentProfile?.username||currentUser?.user_metadata?.username||typed||cached||(currentUser?.email||'').split('@')[0]||'Guest').trim().slice(0,32)||'Guest';
+    return String(currentProfile?.username||currentUser?.user_metadata?.username||typed||cached||(currentUser?'Member':'Guest')).trim().slice(0,32)||'Guest';
   }
   function avatarURL(){return String(currentProfile?.avatar_url||$('postAvatar')?.value||'').trim().slice(0,500);}
   function commentDisplayName(){
     const typed=String($('commentName')?.value||'').trim();
-    return String(currentProfile?.username||currentUser?.user_metadata?.username||typed||localStorage.getItem(STORAGE_KEYS.displayName)||currentUser?.email?.split('@')[0]||'Guest').trim().slice(0,32)||'Guest';
+    return String(currentProfile?.username||currentUser?.user_metadata?.username||typed||localStorage.getItem(STORAGE_KEYS.displayName)||(currentUser?'Member':'Guest')).trim().slice(0,32)||'Guest';
   }
   async function refreshSession(){
     if(!client){setCloudStatus('Cloud unavailable');return;}
@@ -665,17 +665,17 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
     updateIdentity();
   }
   function updateIdentity(){
-    const name=currentProfile?.username||currentUser?.user_metadata?.username||currentUser?.email?.split('@')[0]||'Guest';
+    const name=currentProfile?.username||currentUser?.user_metadata?.username||(currentUser?'Member':'Guest');
     $('accountName').textContent=name;$('accountType').textContent=currentUser?'Signed in':'Guest mode';
     $('accountAvatar').textContent=safeInitials(name);
     $('accountAvatar').innerHTML=currentProfile?.avatar_url?'<img src="'+escapeHTML(currentProfile.avatar_url)+'" alt="">':escapeHTML(safeInitials(name));
     $('accountManage').textContent=currentUser?'Manage account':'Sign in / account';
     const pName=$('postName'),cName=$('commentName');
     if(pName){
-      if(currentUser){pName.value=currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split('@')[0]||'Member';pName.readOnly=!!currentProfile?.username||!!currentUser.user_metadata?.username;}
+      if(currentUser){pName.value=currentProfile?.username||currentUser.user_metadata?.username||'Member';pName.readOnly=!!currentProfile?.username||!!currentUser.user_metadata?.username;}
       else{pName.readOnly=false;if(!pName.value)pName.value=localStorage.getItem(STORAGE_KEYS.displayName)||'';}
     }
-    if(cName&&currentUser){cName.value=currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split('@')[0]||'Member';cName.readOnly=true;}
+    if(cName&&currentUser){cName.value=currentProfile?.username||currentUser.user_metadata?.username||'Member';cName.readOnly=true;}else if(cName){cName.readOnly=false;cName.value='';}
     $('signOutButton').hidden=!currentUser;
     if(currentUser){$('authStatus').textContent='Signed in as '+(currentUser.email||'your account')+'.';}
     updatePostIdentityControls();
@@ -689,7 +689,7 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
     const key=String(id);if(!postStats.has(key))postStats.set(key,{likes:0,comments:0});
     return postStats.get(key);
   }
-  function getLocalSet(key){return new Set(localRead(key,[]).map(String));}
+  function getLocalSet(key){const data=localRead(key,[]);return new Set(Array.isArray(data)?data.filter(v=>typeof v==='string'||typeof v==='number').map(String):[]);}
   function saveLocalSet(key,set){localWrite(key,[...set]);}
   const VIDEO_MIME_BY_EXTENSION=Object.freeze({
     mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',ogv:'video/ogg',ogg:'video/ogg',
@@ -773,6 +773,7 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
   }
   function appendFeedSentinel(feed,autoLoad=true){
     if(!feed||!feedHasMore)return;
+    autoLoad=autoLoad&&('IntersectionObserver' in window);
     const sentinel=document.createElement(autoLoad?'div':'button');
     if(!autoLoad)sentinel.type='button';
     sentinel.id='feedLoadMore';
@@ -1221,6 +1222,7 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
   async function loadComments(postId){
     if(!client){$('commentsList').innerHTML='<div class="comments-empty">Cloud comments are unavailable right now.</div>';return;}
     const {data,error}=await client.from('social_comments').select('id,post_id,visitor_id,username,body,created_at').eq('post_id',postId).order('created_at',{ascending:true}).limit(300);
+    if(String(commentsForPost)!==String(postId))return;
     if(error){
       $('commentsList').innerHTML='<div class="comments-empty">Comments could not be loaded. Check your connection, then close and reopen comments to retry.</div>';
       setStatus('commentStatus','Comments could not be loaded: '+error.message,'bad');
@@ -1244,6 +1246,7 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
   async function addComment(event){
     event.preventDefault();
     if(!commentsForPost)return;
+    const postId=String(commentsForPost);
     const body=String($('commentBody').value||'').trim();
     if(!body){setStatus('commentStatus','Write a comment first.','bad');return;}
     const username=commentDisplayName();
@@ -1251,14 +1254,11 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
     const visitor=visitorId();
     const btn=$('sendComment');btn.disabled=true;btn.textContent='Sending…';setStatus('commentStatus','Saving comment…');
     try{
-      const q=await client.from('social_comments').insert({post_id:commentsForPost,visitor_id:visitor,username,body:body.slice(0,300)}).select('id,post_id,visitor_id,username,body,created_at').single();
+      const q=await client.from('social_comments').insert({post_id:postId,visitor_id:visitor,username,body:body.slice(0,300)}).select('id,post_id,visitor_id,username,body,created_at').single();
       if(q.error)throw q.error;
-      const arr=commentsCache.get(String(commentsForPost))||[];arr.push(q.data);commentsCache.set(String(commentsForPost),arr.slice(-300));
-      $('commentBody').value='';
-      const stat=statFor(commentsForPost);stat.comments=(commentsCache.get(String(commentsForPost))||[]).length;
-      renderComments(commentsForPost);updateCommentCount(commentsForPost);
-      $('commentsSubtitle').textContent=stat.comments+' comments · saved in the cloud';
-      setStatus('commentStatus','Comment posted.','good');
+      const arr=commentsCache.get(postId)||[];arr.push(q.data);commentsCache.set(postId,arr.slice(-300));
+      const stat=statFor(postId);stat.comments=(commentsCache.get(postId)||[]).length;updateCommentCount(postId);
+      if(String(commentsForPost)===postId){$('commentBody').value='';renderComments(postId);$('commentsSubtitle').textContent=stat.comments+' comments · saved in the cloud';setStatus('commentStatus','Comment posted.','good')}
       try{localStorage.setItem(STORAGE_KEYS.displayName,username)}catch{}
     }catch(e){
       console.error('Social comment insert failed:',e);
@@ -1268,7 +1268,7 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
   async function toggleLike(id){
     id=String(id);
     if(!currentUser){
-      const set=getLocalSet(STORAGE_KEYS.likes);const now=!set.has(id);now?set.add(id):set.delete(id);saveLocalSet(STORAGE_KEYS.likes,set);
+      const set=getLocalSet(STORAGE_KEYS.likes);const now=!set.has(id);now?set.add(id):set.delete(id);saveLocalSet(STORAGE_KEYS.likes,set);userLikes=set;
       renderFeed();return;
     }
     const now=!userLikes.has(id);
@@ -1297,9 +1297,9 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
     const post=posts.find(p=>String(p.id)===String(id));if(!post)return;
     const url=new URL(location.href);url.hash='post-'+encodeURIComponent(id);
     try{
-      if(navigator.share)await navigator.share({title:post.username+' on Social',text:post.caption||'Social post',url:url.href});
-      else{await navigator.clipboard.writeText(url.href);showToast('Post link copied');}
-    }catch(e){if(e?.name!=='AbortError')showToast('Could not share this post.');}
+      if(navigator.share){try{await navigator.share({title:post.username+' on Social',text:post.caption||'Social post',url:url.href});return}catch(e){if(e?.name==='AbortError')return}}
+      await navigator.clipboard.writeText(url.href);showToast('Post link copied');
+    }catch(e){showToast('Could not share this post.');}
   }
   function showCompose(){openOverlay('composeOverlay');setStatus('postStatus','Direct URLs can be posted as a guest. File uploads need your account.');$('mediaUrl')?.focus();}
   function isOwnSocialBlobURL(raw,userId){
@@ -1329,7 +1329,7 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
     event.preventDefault();if(postBusy)return;
     const file=$('mediaFile').files?.[0]||null;
     const typed=String($('postName').value||'').trim();
-    const username=(currentProfile?.username||currentUser?.user_metadata?.username||typed||localStorage.getItem(STORAGE_KEYS.displayName)||currentUser?.email?.split('@')[0]||'Guest').slice(0,32).trim();
+    const username=(currentProfile?.username||currentUser?.user_metadata?.username||typed||localStorage.getItem(STORAGE_KEYS.displayName)||(currentUser?'Member':'Guest')).slice(0,32).trim();
     const caption=String($('postCaption').value||'').trim().slice(0,500);
     const direct=String($('mediaUrl').value||'').trim();
     if(!file&&!direct){setStatus('postStatus','Add a direct media URL or choose a file.','bad');return;}

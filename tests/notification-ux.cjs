@@ -67,6 +67,12 @@ assert.equal(api.notify('Seasonal','Pumpkins'),true);
 assert.equal(root.children[root.children.length-1].dataset.theme,'pumpkins');
 for(let i=0;i<7;i++)api.notify('Notice '+i,'Stack');
 assert.ok(root.children.length<=4,'Notification stacking is capped');
+window.matchMedia=()=>({matches:false});
+root.children[0].classList={add(){}};
+root.children[0].children[2].events.click();
+api.notify('Incoming','While an earlier card is leaving');
+assert.ok(root.children.length<=4,'An animated dismissal cannot block queue eviction');
+window.matchMedia=()=>({matches:true});
 root.children=[]; // Isolate UK time checks.
 const uk=api.londonNow(new Date('2026-11-16T14:50:00Z'));
 assert.equal(uk.minutes,890);

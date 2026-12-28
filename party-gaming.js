@@ -7,7 +7,7 @@
  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
  const cloudTitles=Object.freeze({fortnite:'Fortnite',roblox:'Roblox'});
  const cloudLinks=Object.freeze({fortnite:'https://www.xbox.com/en-GB/play/games/fortnite/BT5P2X999VH2',roblox:'https://www.easyfun.gg/cloud-games/roblox.html'});
- let cloudActivity='';
+ let cloudActivity='',capturePending=false;
  const participantId=crypto.randomUUID();
  const outgoing=new Map(),incoming=new Map(),earlyCandidates=new Map();
  const chatLog=[],mutedPeers=new Set(),lastMessages=new Map();let sentAt=0;
@@ -47,11 +47,11 @@
   setText('partyChatStatus',value?'Live-only chat · Not saved':'Join a party to chat with guests.');
  }
  function appendMessage(message){
-  if(!message||typeof message.id!=='string'||typeof message.from!=='string'||typeof message.text!=='string'||message.text.length>240||!message.text.trim())return;
+  if(!message||typeof message.id!=='string'||!message.id||message.id.length>80||typeof message.from!=='string'||typeof message.text!=='string'||message.text.length>240||!message.text.trim())return;
   if(chatLog.some(entry=>entry.id===message.id)||mutedPeers.has(message.from))return;
   const peer=message.from===participantId?{username:name()}:(members[message.from]?.[0]||members[message.from]);
   if(!peer?.username)return;
-  chatLog.push({id:message.id.slice(0,80),from:message.from,name:String(peer.username).slice(0,24),text:message.text.trim()});if(chatLog.length>60)chatLog.shift();
+  chatLog.push({id:message.id,from:message.from,name:String(peer.username).slice(0,24),text:message.text.trim()});if(chatLog.length>60)chatLog.shift();
   const box=$('partyChatMessages');if(!box)return;box.replaceChildren();
   for(const entry of chatLog){
    const item=document.createElement('div');item.className='aio-party-chat-line'+(entry.from===participantId?' own':'');
@@ -73,7 +73,7 @@
   if(Date.now()-sentAt<800)return showToast('Send messages a little slower.');
   sentAt=Date.now();const entry={id:crypto.randomUUID(),from:participantId,text:message};
   appendMessage(entry);if(input)input.value='';
-  Promise.resolve(send('party-chat',entry)).catch(()=>showToast('Message could not be sent.'));
+  Promise.resolve(send('party-chat',entry)).then(status=>{if(status!=='ok')showToast('Message could not be sent.')}).catch(()=>showToast('Message could not be sent.'));
  };
  function safeTrack(){
   if(!channel||!isLive())return;
@@ -170,7 +170,7 @@
   if(!isLive())return showToast('Join a party first.');
   try{await navigator.clipboard.writeText(currentParty.code);showToast('Party code copied')}catch{window.prompt('Copy party code:',currentParty.code)}
  };
- window.copyPartyInvite=async function(){if(!isLive())return showToast('Create or join a new party first.');const url=new URL(location.href);url.hash='party='+currentParty.code;try{await navigator.clipboard.writeText(url.href);showToast('Party invite copied')}catch{window.prompt('Copy this party invite:',url.href)}};
+ window.copyPartyInvite=async function(){if(!isLive())return showToast('Create or join a new party first.');const url=new URL('/',location.origin);url.hash='party='+currentParty.code;try{await navigator.clipboard.writeText(url.href);showToast('Party invite copied')}catch{window.prompt('Copy this party invite:',url.href)}};
  function addVideo(key,media,label,local){
   const grid=$('partyStreams');if(!grid)return;let tile=document.getElementById('party-video-'+key);
   if(!tile){tile=document.createElement('div');tile.id='party-video-'+key;tile.className='aio-party-stream';const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.controls=true;video.muted=true;tile.appendChild(video);const caption=document.createElement('strong');tile.appendChild(caption);grid.appendChild(tile)}
@@ -192,23 +192,23 @@
   try{const offer=await pc.createOffer();await pc.setLocalDescription(offer);if(stream&&shareId===currentShare)await send('screen-signal',{to:peer,shareId:currentShare,type:'offer',description:pc.localDescription})}catch{closeRecord(outgoing,peer)}
  }
  async function receiveSignal(p){
-  if(!isLive()||!p||p.to!==participantId||!p.from||p.from===participantId||!p.shareId||!['offer','answer','candidate'].includes(p.type))return;
+  if(!isLive()||!p||p.to!==participantId||!p.from||p.from===participantId||typeof p.shareId!=='string'||p.shareId.length>80||!Object.prototype.hasOwnProperty.call(members,p.from)||!['offer','answer','candidate'].includes(p.type))return;
   const key=p.from+'-'+p.shareId;
   try{
    if(p.type==='offer'){
     if(incoming.has(key))return;const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});incoming.set(key,{pc,peer:p.from});
     pc.onicecandidate=e=>{if(e.candidate)send('screen-signal',{to:p.from,shareId:p.shareId,type:'candidate',candidate:e.candidate})};
     pc.ontrack=e=>{const display=String(members[p.from]?.[0]?.username||'Party member').slice(0,24);addVideo(key,e.streams[0],display+' is sharing',false)};
-    pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'){const tile=document.getElementById('party-video-'+key);const img=tile?.querySelector('img'),video=tile?.querySelector('video');if(img)img.hidden=true;if(video)video.hidden=false}else if(pc.connectionState==='closed'){closeRecord(incoming,key);removeVideo(key)}};
+    pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'){const tile=document.getElementById('party-video-'+key);const img=tile?.querySelector('img'),video=tile?.querySelector('video');if(img)img.hidden=true;if(video)video.hidden=false}else if(['failed','closed'].includes(pc.connectionState)){closeRecord(incoming,key);removeVideo(key);earlyCandidates.delete(key)}};
     await pc.setRemoteDescription(p.description);for(const candidate of earlyCandidates.get(key)||[])await pc.addIceCandidate(candidate);earlyCandidates.delete(key);
     const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await send('screen-signal',{to:p.from,shareId:p.shareId,type:'answer',description:pc.localDescription});
    }else if(p.type==='answer'){
     const rec=outgoing.get(p.from);if(rec&&rec.shareId===p.shareId){await rec.pc.setRemoteDescription(p.description);for(const c of earlyCandidates.get(key)||[])await rec.pc.addIceCandidate(c);earlyCandidates.delete(key)}
    }else{
     const rec=incoming.get(key)||((outgoing.get(p.from)?.shareId===p.shareId)?outgoing.get(p.from):null);
-    if(rec?.pc.remoteDescription)await rec.pc.addIceCandidate(p.candidate);else{const list=earlyCandidates.get(key)||[];if(list.length<60)list.push(p.candidate);earlyCandidates.set(key,list)}
+    if(rec?.pc.remoteDescription)await rec.pc.addIceCandidate(p.candidate);else{if(!earlyCandidates.has(key)&&earlyCandidates.size>=128)return;const list=earlyCandidates.get(key)||[];if(list.length<60)list.push(p.candidate);earlyCandidates.set(key,list)}
    }
-  }catch(error){console.warn('Party stream connection failed:',error);}
+  }catch(error){if(p.type==='offer'){closeRecord(incoming,key);removeVideo(key);earlyCandidates.delete(key)}console.warn('Party stream connection failed:',error);}
  }
  function receiveFallbackFrame(p){
   if(!isLive()||!p||p.from===participantId||!p.from||!p.shareId||!members[p.from]||typeof p.image!=='string'||p.image.length>80000||!p.image.startsWith('data:image/jpeg;base64,'))return;
@@ -235,8 +235,9 @@
  }
  window.togglePartyShare=async function(){
   if(!isLive())return showToast('Join a party first.');if(stream){stopShare();return}
+  if(capturePending)return showToast('A screen selection is already open.');
   if(!navigator.mediaDevices?.getDisplayMedia)return showToast('Screen sharing is not available in this browser. Try a desktop browser.');
-  try{const captured=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:20,max:30}},audio:true});if(!isLive()){captured.getTracks().forEach(t=>t.stop());return}stream=captured;shareId=crypto.randomUUID();const video=stream.getVideoTracks()[0];if(!video){stopShare();return}video.onended=stopShare;addVideo('local',stream,'Your screen',true);startFallback();setText('partyShareStatus','Sharing your selected screen with this party.');$('partyShareButton').textContent='Stop sharing';safeTrack();for(const peer of Object.keys(members))if(peer!==participantId)startOutbound(peer)}catch(error){if(error?.name!=='NotAllowedError')showToast('Screen sharing could not start in this browser.')}
+  const originalChannel=channel;capturePending=true;try{const captured=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:20,max:30}},audio:true});if(!isLive()||channel!==originalChannel){captured.getTracks().forEach(t=>t.stop());return}stream=captured;shareId=crypto.randomUUID();const video=stream.getVideoTracks()[0];if(!video){stopShare();return}video.onended=stopShare;addVideo('local',stream,'Your screen',true);startFallback();setText('partyShareStatus','Sharing your selected screen with this party.');$('partyShareButton').textContent='Stop sharing';safeTrack();for(const peer of Object.keys(members))if(peer!==participantId)startOutbound(peer)}catch(error){if(error?.name!=='NotAllowedError')showToast('Screen sharing could not start in this browser.')}finally{capturePending=false}
  };
  // New rooms keep meetings available to guests using the same per-tab identity.
  openMeeting=async function(){return legacyOpenMeeting()};
@@ -246,7 +247,7 @@
  if(input&&community){input.addEventListener('input',()=>{community.value=input.value});community.addEventListener('input',()=>{input.value=community.value});input.addEventListener('keydown',e=>{if(e.key==='Enter')joinPartyByCode()});community.addEventListener('keydown',e=>{if(e.key==='Enter')joinPartyByCode()})}
  try{const saved=localStorage.getItem('aio-party-name');if(saved&&$('partyGuestName'))$('partyGuestName').value=saved}catch{}
  const invite=new URLSearchParams(location.hash.slice(1)).get('party');if(invite&&codeFormat(invite).length===20){if(input)input.value=codeFormat(invite);if(community)community.value=codeFormat(invite);setTimeout(()=>{scrollToId('party-workspace');showToast('Party invite ready — add a name and join.')},800)}
- addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());for(const rec of outgoing.values())rec.pc.close();for(const rec of incoming.values())rec.pc.close()});
+ addEventListener('pagehide',()=>{stopShare();for(const key of [...outgoing.keys()])closeRecord(outgoing,key);for(const key of [...incoming.keys()]){closeRecord(incoming,key);removeVideo(key)}earlyCandidates.clear()});
  // Cloud gaming enhances the existing two launch cards without changing the catalogue.
  if(document.getElementById('cloud-gaming')&&document.head){
   const script=document.createElement('script');script.src='/cloud-gaming.js';script.defer=true;document.head.appendChild(script);

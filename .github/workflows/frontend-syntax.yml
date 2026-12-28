@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   syntax:
     runs-on: ubuntu-latest
@@ -47,6 +50,7 @@ jobs:
       - name: Check appearance, auth, game and security wiring
         run: |
           node tests/frontend-contracts.cjs
+          node tests/language-nav.cjs
           node tests/elementor-work-mode.cjs
           node tests/owner-video-hub.cjs
           node tests/party-gaming.cjs
@@ -65,6 +69,7 @@ jobs:
           node tests/game-picker.cjs
           node tests/game-shelf.cjs
           node tests/watch-usability.cjs
+          node tests/watch-player.cjs
           node tests/watch-upload.cjs
           node tests/watch-blob.cjs
           node tests/social-blob.cjs
@@ -79,6 +84,8 @@ jobs:
           node tests/real-games-loading.cjs
           node tests/curated-github-pack.cjs
           node tests/notification-ux.cjs
+      - name: Verify hosting routes and sitemap targets
+        run: node tests/routes-sitemap.cjs
       - name: Audit game catalogue duplicates and required fields
         run: node scripts/audit-games.cjs
       - name: Check inline JavaScript in app and original games
@@ -86,7 +93,9 @@ jobs:
           python - <<'PY'
           import pathlib, re, subprocess, sys
           checked = 0
-          for html_path in ["index.html", "social.html", "study.html", "anime.html", "elementor.html", "owner.html", "video.html", "games/originals.html", "games/arcade-pack-2.html", "games/arcade-pack-3.html"]:
+          html_paths = subprocess.check_output(["git", "ls-files", "-z", "--", "*.html"]).decode("utf-8").split("\0")
+          html_paths = [p for p in html_paths if p]
+          for html_path in html_paths:
               html = pathlib.Path(html_path).read_text(encoding="utf-8")
               scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", html, flags=re.I)
               for index, (attrs, body) in enumerate(scripts):
@@ -94,12 +103,13 @@ jobs:
                       continue
                   if any(t in attrs.lower() for t in ('application/ld+json', 'application/json', 'importmap')):
                       continue
-                  path = pathlib.Path(f"/tmp/aio-{pathlib.Path(html_path).stem}-inline-{index}.js")
+                  suffix = ".mjs" if re.search(r"\btype\s*=\s*[\"\']module[\"\']", attrs, flags=re.I) else ".js"
+                  path = pathlib.Path(f"/tmp/aio-{checked}-inline-{index}{suffix}")
                   path.write_text(body, encoding="utf-8")
                   result = subprocess.run(["node", "--check", str(path)], text=True, capture_output=True)
                   if result.returncode:
                       print(f"{html_path}: inline script {index} failed syntax check:\n{result.stderr}")
                       sys.exit(result.returncode)
                   checked += 1
-          print(f"Syntax OK: {checked} executable inline scripts across 10 HTML files.")
+          print(f"Syntax OK: {checked} executable inline scripts across {len(html_paths)} tracked HTML files.")
           PY

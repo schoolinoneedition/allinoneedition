@@ -51,7 +51,20 @@ assert.ok(index.includes("select('html_content')")&&index.includes("function isU
 assert.ok(index.includes("window.AioHtmlGameSandbox?.clearFrame($('gameFrame'))"),'Closing a game must drop the sandbox document.');
 assert.ok(htmlSandbox.includes("frame.setAttribute('sandbox','allow-scripts allow-pointer-lock')")&&!htmlSandbox.includes('allow-same-origin'),'Uploaded games must not inherit the main site origin.');
 for(const directive of ["default-src 'none'","script-src 'unsafe-inline'","connect-src 'none'","frame-src 'none'","form-action 'none'","base-uri 'none'"])assert.ok(htmlSandbox.includes(directive),'Missing sandbox restriction: '+directive);
-assert.ok(htmlSandbox.includes("doc.head.prepend(meta)")&&htmlSandbox.includes("frame.srcdoc=renderDocument(html)"),'CSP must be installed before executing uploaded HTML.');
+assert.ok(htmlSandbox.includes("doc.head.prepend(meta)")&&htmlSandbox.includes("const document = renderDocument(html)")&&htmlSandbox.includes("frame.srcdoc=document"),'CSP must be installed before executing uploaded HTML.');
+// Exercise both failed and successful loads; invalid content must leave the player untouched.
+{
+ const actions=[],metaAttrs={};
+ const meta={setAttribute(k,v){metaAttrs[k]=v;}};
+ const parsed={querySelectorAll(){return [];},createElement(){return meta;},head:{prepend(node){assert.equal(node,meta);actions.push('csp');}},documentElement:{get outerHTML(){return '<html><head><meta http-equiv="'+metaAttrs['http-equiv']+'" content="'+metaAttrs.content+'"></head><body></body></html>';}}};
+ const context={window:{},TextEncoder,DOMParser:class{parseFromString(){return parsed;}}};
+ vm.runInNewContext(htmlSandbox,context);
+ const frame={setAttribute(k,v){actions.push(k);},removeAttribute(k){actions.push('remove:'+k);},set srcdoc(value){assert.match(value,/Content-Security-Policy/);assert.match(value,/connect-src 'none'/);actions.push('srcdoc');}};
+ assert.throws(()=>context.window.AioHtmlGameSandbox.loadIntoFrame(frame,'x'.repeat(524289)),/512 KB/);
+ assert.deepEqual(actions,[],'Invalid input must not alter the current frame.');
+ context.window.AioHtmlGameSandbox.loadIntoFrame(frame,'<html><body>Game</body></html>');
+ assert.deepEqual(actions,['csp','sandbox','referrerpolicy','remove:src','srcdoc']);
+}
 assert.ok(htmlSchema.includes('enable row level security')&&htmlSchema.includes('private.is_aio_site_owner()'),'Owner writes must be protected by the canonical owner role.');
 assert.ok(htmlSchema.includes("Everyone can see published HTML games")&&htmlSchema.includes('using (published = true)'),'Only published games are publicly readable.');
 assert.ok(htmlSchema.includes('octet_length(html_content) between 64 and 524288'),'The database must bound HTML size independently of the UI.');
