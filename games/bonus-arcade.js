@@ -268,6 +268,7 @@
   if(mode==='catch')drawCatch();
  }
  document.addEventListener('keydown',event=>{
+  if(event.ctrlKey||event.metaKey||event.altKey)return;
   const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down'}[event.key];
   if(direction){event.preventDefault();if(event.repeat&&mode==='merge')return;steer(direction)}
   if(event.key===' '||event.key.toLowerCase()==='p'){event.preventDefault();if(state==='ready'||state==='ended')reset();else pause()}

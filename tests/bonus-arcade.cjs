@@ -67,6 +67,8 @@ for(const requested of [...modes,'fortnite']){
    frames.delete(item[0]);item[1]((step+1)*120);
   }
  }
+ docEvents.keydown({key:'p',ctrlKey:true,preventDefault(){throw Error('Browser shortcut intercepted')}});
+ assert.equal(api.status(),'playing');
  get('pause').listeners.click();
  assert.equal(api.status(),'paused');
  assert.equal(get('overlay').hidden,false);
