@@ -196,5 +196,6 @@
   pickerShare.addEventListener('click', () => { void share(selectedPick()); });
   showMore.addEventListener('click', () => { expanded = !expanded; render(); });
   window.aioGameShelf = Object.freeze({ toggle, toggleFromCard, has, sync, share, directLink, saved: () => saved.slice() });
+  window.addEventListener('storage', event => { if (event.key === KEY || event.key === null) { saved = readSaved(); sync(); } });
   sync();
 })();
