@@ -58,7 +58,7 @@
    const cell=document.createElement('button');
    cell.type='button';cell.className='cell';
    cell.dataset.index=String(i);
-   cell.setAttribute('aria-label','Tile '+(i+1)+': '+(mode==='slide'?(value||'empty'):mode==='xo'?(value||'empty'):'pattern tile'));
+   cell.setAttribute('aria-label','Tile '+(i+1)+': '+(mode==='slide'?(value||'empty'):mode==='xo'?(value||'empty'):(lit===i?'highlighted pattern tile':'pattern tile')));
    if(mode==='slide'){
     cell.textContent=value===0?'':String(value);
     if(value===0){cell.classList.add('empty');cell.disabled=true}

@@ -66,6 +66,8 @@ for(const selected of ['slide','xo','memory']){
  if(selected==='memory'){
   assert.equal(api.getState().level,1);
   assert.equal(api.getState().pending,true,'Inputs blocked while sequence is showing');
+  const [litTimer,litCallback]=[...timeouts.entries()][0];timeouts.delete(litTimer);litCallback.fn();
+  assert.equal(get('grid').children.filter(cell=>cell.attrs['aria-label'].includes('highlighted')).length,1);
   env.document.hidden=true;
   events.visibilitychange();
   assert.equal(timeouts.size,0,'Switching away clears sequence timers');
