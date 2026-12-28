@@ -98,7 +98,8 @@
       description.textContent = 'Try another type of game or use the full catalogue.';
       meta.textContent = 'No matching catalogue entries';
       play.disabled = true;
-      next.disabled = true;
+      next.disabled = false;
+      next.textContent = 'Try again';
       window.aioGameShelf?.sync();
       return null;
     }
@@ -117,6 +118,7 @@
     meta.textContent = (selected.cat || 'Browser game') + (played(selected) ? ' · Previously opened' : ' · New to you');
     play.disabled = false;
     next.disabled = false;
+    next.textContent = 'Pick another';
     window.aioGameShelf?.sync();
     return selected;
   }
