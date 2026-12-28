@@ -26,7 +26,7 @@
   }
   function validGame(game) {
     if (!game || typeof game.url !== 'string' || typeof game.name !== 'string') return false;
-    if (!game.url || !game.name || DANGER.test([game.name, game.cat, ...(Array.isArray(game.tags) ? game.tags : [])].join(' '))) return false;
+    if (!game.url || game.url.length > 2200 || !game.name || DANGER.test([game.name, game.cat, ...(Array.isArray(game.tags) ? game.tags : [])].join(' '))) return false;
     try { return /^https?:$/.test(new URL(game.url, location.href).protocol); } catch { return false; }
   }
   function readSaved() {
