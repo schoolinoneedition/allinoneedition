@@ -199,7 +199,7 @@
     if(incoming.has(key))return;const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});incoming.set(key,{pc,peer:p.from});
     pc.onicecandidate=e=>{if(e.candidate)send('screen-signal',{to:p.from,shareId:p.shareId,type:'candidate',candidate:e.candidate})};
     pc.ontrack=e=>{const display=String(members[p.from]?.[0]?.username||'Party member').slice(0,24);addVideo(key,e.streams[0],display+' is sharing',false)};
-    pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'){const tile=document.getElementById('party-video-'+key);const img=tile?.querySelector('img'),video=tile?.querySelector('video');if(img)img.hidden=true;if(video)video.hidden=false}else if(pc.connectionState==='closed'){closeRecord(incoming,key);removeVideo(key)}};
+    pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'){const tile=document.getElementById('party-video-'+key);const img=tile?.querySelector('img'),video=tile?.querySelector('video');if(img)img.hidden=true;if(video)video.hidden=false}else if(['failed','closed'].includes(pc.connectionState)){closeRecord(incoming,key);removeVideo(key);earlyCandidates.delete(key)}};
     await pc.setRemoteDescription(p.description);for(const candidate of earlyCandidates.get(key)||[])await pc.addIceCandidate(candidate);earlyCandidates.delete(key);
     const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await send('screen-signal',{to:p.from,shareId:p.shareId,type:'answer',description:pc.localDescription});
    }else if(p.type==='answer'){
@@ -208,7 +208,7 @@
     const rec=incoming.get(key)||((outgoing.get(p.from)?.shareId===p.shareId)?outgoing.get(p.from):null);
     if(rec?.pc.remoteDescription)await rec.pc.addIceCandidate(p.candidate);else{const list=earlyCandidates.get(key)||[];if(list.length<60)list.push(p.candidate);earlyCandidates.set(key,list)}
    }
-  }catch(error){console.warn('Party stream connection failed:',error);}
+  }catch(error){if(p.type==='offer'){closeRecord(incoming,key);removeVideo(key);earlyCandidates.delete(key)}console.warn('Party stream connection failed:',error);}
  }
  function receiveFallbackFrame(p){
   if(!isLive()||!p||p.from===participantId||!p.from||!p.shareId||!members[p.from]||typeof p.image!=='string'||p.image.length>80000||!p.image.startsWith('data:image/jpeg;base64,'))return;
