@@ -1253,15 +1253,15 @@ function resetCountdown(){
 }
 let swStart=0,swElapsed=0,swRunning=false,stopwatchTimer=0;
 function renderStopwatch(){
-  const ms=swElapsed+(swRunning?Date.now()-swStart:0),sec=Math.floor(ms/1000);
+  const ms=swElapsed+(swRunning?performance.now()-swStart:0),sec=Math.floor(ms/1000);
   $('stopwatch').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}.${Math.floor(ms%1000/100)}`;
 }
 function toggleStopwatch(){
   if(swRunning){
-    swElapsed+=Date.now()-swStart;swRunning=false;
+    swElapsed+=performance.now()-swStart;swRunning=false;
     clearInterval(stopwatchTimer);stopwatchTimer=0;renderStopwatch();
   }else{
-    swStart=Date.now();swRunning=true;renderStopwatch();
+    swStart=performance.now();swRunning=true;renderStopwatch();
     if(!document.hidden)stopwatchTimer=setInterval(renderStopwatch,100);
   }
 }
