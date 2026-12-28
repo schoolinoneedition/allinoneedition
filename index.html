@@ -1398,11 +1398,11 @@ function updateWorldClock(){
 }
 function renderNotes(){
   const box=$('noteBoard'); if(!box)return;
-  box.innerHTML=notesData.length?notesData.map(n=>`<div class="sticky"><button type="button" onclick="delNote(${Number(n.id)})">×</button><div class="sticky-title">${esc(n.title)}</div><div class="sticky-body">${esc(n.body)}</div></div>`).join(''):'<div class="panel" style="grid-column:1/-1">No sticky notes yet.</div>';
+  box.innerHTML=notesData.length?notesData.map(n=>`<div class="sticky"><button type="button" aria-label="Delete sticky note" onclick="delNote(${Number(n.id)})">×</button><div class="sticky-title">${esc(n.title)}</div><div class="sticky-body">${esc(n.body)}</div></div>`).join(''):'<div class="panel" style="grid-column:1/-1">No sticky notes yet.</div>';
 }
 function renderTodos(){
   const box=$('todoList'); if(!box)return;
-  box.innerHTML=todoData.length?todoData.map(t=>`<li><input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${Number(t.id)})"><label class="${t.done?'done':''}">${esc(t.text)}</label></li>`).join(''):'<li class="muted">No tasks yet.</li>';
+  box.innerHTML=todoData.length?todoData.map(t=>`<li><input id="task-${Number(t.id)}" type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${Number(t.id)})"><label for="task-${Number(t.id)}" class="${t.done?'done':''}">${esc(t.text)}</label></li>`).join(''):'<li class="muted">No tasks yet.</li>';
 }
 function addNote(){const title=($('noteTitle')?.value||'').trim()||'Untitled';const body=($('noteBody')?.value||'').trim();if(!body)return showToast('Write something first');notesData.unshift({id:Date.now(),title,body});notesData=notesData.slice(0,100);storage.setItem('aio-notes-v2',JSON.stringify(notesData));$('noteTitle').value='';$('noteBody').value='';renderNotes();showToast('Sticky note saved');}
 function delNote(id){notesData=notesData.filter(n=>Number(n.id)!==Number(id));storage.setItem('aio-notes-v2',JSON.stringify(notesData));renderNotes();}
