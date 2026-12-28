@@ -75,5 +75,5 @@ function draw(){bg();const s=state;
  if(mode==='hockey'){ctx.strokeStyle='#ffffff40';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,300);ctx.lineTo(400,300);ctx.stroke();rect(145,0,110,7,'#78d1b4');rect(145,593,110,7,'#f38d91');circle(s.player.x,s.player.y,22,'#81aaff');circle(s.bot.x,s.bot.y,22,'#f28b91');circle(s.puck.x,s.puck.y,10,'#fff')}
  if(mode==='blocks'){const ox=75,oy=50,z=25;for(let y=0;y<20;y++)for(let x=0;x<10;x++)rect(ox+x*z,oy+y*z,23,23,s.board[y][x]?'#82aaff':'#ffffff0c',3);s.piece.forEach((row,y)=>row.forEach((v,x)=>{if(v)rect(ox+(s.x+x)*z,oy+(s.y+y)*z,23,23,'#f2cb7b',3)}))}
 }
-function loop(t){if(!running)return;const dt=last?Math.min((t-last)/1000,.04):0;last=t;update(dt);if(state)draw();if(running)requestAnimationFrame(loop)}
+function loop(t){if(!running)return;const dt=last?Math.min((t-last)/1000,.04):0;last=t;update(dt);if(state&&(mode!=='golf'||state.hole<holes.length))draw();if(running)requestAnimationFrame(loop)}
 </script></body></html>
