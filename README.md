@@ -41,3 +41,7 @@ Open a focused pull request with the reason for the change, test results and kno
 The existing GitHub Actions workflow runs frontend contract checks, the catalogue audit and worker dry-run builds. Browser, device and live service verification remain separate review steps.
 
 See [original game documentation](games/README.md) for controls and asset provenance.
+
+## Public project portfolio
+
+See the [verified project portfolio and evidence links](docs/project-portfolio.md) for the related projects, scope and test results.
