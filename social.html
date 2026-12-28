@@ -1244,6 +1244,7 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
   async function addComment(event){
     event.preventDefault();
     if(!commentsForPost)return;
+    const postId=String(commentsForPost);
     const body=String($('commentBody').value||'').trim();
     if(!body){setStatus('commentStatus','Write a comment first.','bad');return;}
     const username=commentDisplayName();
@@ -1251,14 +1252,11 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
     const visitor=visitorId();
     const btn=$('sendComment');btn.disabled=true;btn.textContent='Sending…';setStatus('commentStatus','Saving comment…');
     try{
-      const q=await client.from('social_comments').insert({post_id:commentsForPost,visitor_id:visitor,username,body:body.slice(0,300)}).select('id,post_id,visitor_id,username,body,created_at').single();
+      const q=await client.from('social_comments').insert({post_id:postId,visitor_id:visitor,username,body:body.slice(0,300)}).select('id,post_id,visitor_id,username,body,created_at').single();
       if(q.error)throw q.error;
-      const arr=commentsCache.get(String(commentsForPost))||[];arr.push(q.data);commentsCache.set(String(commentsForPost),arr.slice(-300));
-      $('commentBody').value='';
-      const stat=statFor(commentsForPost);stat.comments=(commentsCache.get(String(commentsForPost))||[]).length;
-      renderComments(commentsForPost);updateCommentCount(commentsForPost);
-      $('commentsSubtitle').textContent=stat.comments+' comments · saved in the cloud';
-      setStatus('commentStatus','Comment posted.','good');
+      const arr=commentsCache.get(postId)||[];arr.push(q.data);commentsCache.set(postId,arr.slice(-300));
+      const stat=statFor(postId);stat.comments=(commentsCache.get(postId)||[]).length;updateCommentCount(postId);
+      if(String(commentsForPost)===postId){$('commentBody').value='';renderComments(postId);$('commentsSubtitle').textContent=stat.comments+' comments · saved in the cloud';setStatus('commentStatus','Comment posted.','good')}
       try{localStorage.setItem(STORAGE_KEYS.displayName,username)}catch{}
     }catch(e){
       console.error('Social comment insert failed:',e);
