@@ -104,7 +104,7 @@ async function aioWarmBatch(event){
     if(await cache.match(url)){skipped++;continue;}
     try{
       // GET once: response headers let us reject large media before reading the body.
-      const response=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',cache:'force-cache'});
+      const response=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',cache:'force-cache',redirect:'error'});
       const size=await aioStoreMedia(cache,url,response,maxFile,maxBatch-downloadedBytes,maxCache);
       if(size){downloadedBytes+=size;warmed++}else skipped++;
     }catch(error){
@@ -125,7 +125,7 @@ async function aioServeCachedMedia(request,proxyUrl){
     const range=request.headers.get('range');
     if(range)headers.set('range',range);
     try{
-      return await fetch(source,{method:request.method==='HEAD'?'HEAD':'GET',headers,mode:'cors',credentials:'omit'});
+      return await fetch(source,{method:request.method==='HEAD'?'HEAD':'GET',headers,mode:'cors',credentials:'omit',redirect:'error'});
     }catch{
       return new Response('Video is not cached and the source is unavailable.',{status:504});
     }
