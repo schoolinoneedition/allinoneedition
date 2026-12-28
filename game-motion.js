@@ -92,7 +92,8 @@
  activityObserver.observe(modal,{attributes:true,attributeFilter:['class']});
  activityObserver.observe(frameLoader,{attributes:true,attributeFilter:['style']});
  syncGameLoading();
- window.addEventListener('pagehide',()=>{clearMessages();activityObserver.disconnect();gridObserver.disconnect();visibleObserver?.disconnect()});
+ window.addEventListener('pagehide',()=>{clearMessages();loading=false;activityObserver.disconnect();gridObserver.disconnect();disposeObserver()});
+ window.addEventListener('pageshow',event=>{if(!event.persisted)return;gridObserver.observe(grid,{childList:true});activityObserver.observe(modal,{attributes:true,attributeFilter:['class']});activityObserver.observe(frameLoader,{attributes:true,attributeFilter:['style']});observeCards();syncGameLoading()});
 
  window.aioGameMotion={refresh:observeCards,enabled:animationsAllowed};
 })();
