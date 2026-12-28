@@ -39,6 +39,7 @@
     setup?.classList.add('hidden');
     controls?.classList.add('hidden');
     staffRole=null;
+    byId('aioStaffList')?.replaceChildren();
     if(typeof supabaseClient==='undefined'||!supabaseClient||typeof currentUser==='undefined'||!currentUser)return;
     try{
       const {data,error}=await supabaseClient.from('staff_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
@@ -76,6 +77,8 @@
   window.loadAioStaffList = async function(){
     const box=byId('aioStaffList');
     if(!box||staffRole!=='owner'||typeof supabaseClient==='undefined'||!supabaseClient)return;
+    const ownerId=typeof currentUser!=='undefined'?currentUser?.id:null;
+    if(!ownerId)return;
     box.textContent='Loading staff…';
     const result=await supabaseClient.from('staff_roles').select('user_id,role,created_at').order('created_at',{ascending:false});
     if(result.error){box.textContent='Could not load staff: '+result.error.message;return;}
@@ -85,6 +88,7 @@
       const p=await supabaseClient.from('profiles').select('id,username').in('id',rows.map(r=>r.user_id));
       if(!p.error)profiles=p.data||[];
     }
+    if(staffRole!=='owner'||currentUser?.id!==ownerId)return;
     const names=new Map(profiles.map(p=>[p.id,p.username]));
     box.replaceChildren();
     if(!rows.length){box.textContent='No staff roles assigned yet.';return;}
