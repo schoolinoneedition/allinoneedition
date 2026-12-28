@@ -12,7 +12,8 @@ const normalize = value => String(value || '').trim().toLowerCase().replace(/[^a
 const byName = new Map(), byUrl = new Map(), bySource = new Map(), byCategory = new Map();
 for (const game of games) {
   const name = normalize(game.name);
-  let url = String(game.url || '').trim().toLowerCase();
+  let url = String(game.url || '').trim();
+  try { url = new URL(url).href; } catch { /* Relative paths retain their exact case. */ }
   if (url.endsWith('/')) url = url.slice(0, -1);
   if (name) byName.set(name, [...(byName.get(name) || []), game]);
   if (url) byUrl.set(url, [...(byUrl.get(url) || []), game]);
