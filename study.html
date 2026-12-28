@@ -135,7 +135,7 @@
     if(remaining===0){stopTimer();if(mode==='focus'){completedRounds=Math.min(4,completedRounds+1);renderRounds();setStatus('Focus session complete. Take a break before the next round.')}else setStatus('Break finished. Ready to focus again?');renderTimer()}
   }
   function renderRounds(){
-    $('roundDots').replaceChildren();
+    $('roundDots').setAttribute('role','img');$('roundDots').setAttribute('aria-label',completedRounds+' of 4 focus sessions complete');$('roundDots').replaceChildren();
     for(let i=0;i<4;i++){const dot=document.createElement('span');if(i<completedRounds)dot.className='done';$('roundDots').append(dot)}
   }
   $('timerStart').addEventListener('click',()=>{
