@@ -675,7 +675,7 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
       if(currentUser){pName.value=currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split('@')[0]||'Member';pName.readOnly=!!currentProfile?.username||!!currentUser.user_metadata?.username;}
       else{pName.readOnly=false;if(!pName.value)pName.value=localStorage.getItem(STORAGE_KEYS.displayName)||'';}
     }
-    if(cName&&currentUser){cName.value=currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split('@')[0]||'Member';cName.readOnly=true;}
+    if(cName&&currentUser){cName.value=currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split('@')[0]||'Member';cName.readOnly=true;}else if(cName){cName.readOnly=false;cName.value='';}
     $('signOutButton').hidden=!currentUser;
     if(currentUser){$('authStatus').textContent='Signed in as '+(currentUser.email||'your account')+'.';}
     updatePostIdentityControls();
