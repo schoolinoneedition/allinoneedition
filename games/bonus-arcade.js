@@ -305,6 +305,7 @@
  $('restart').addEventListener('click',reset);
  $('pause').addEventListener('click',()=>state==='ready'||state==='ended'?reset():pause());
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()});
+ window.addEventListener('blur',()=>{held.clear();touch=null});
  window.addEventListener('pagehide',()=>{cancel();held.clear()});
  updateScore(0);
  showOverlay('Ready for '+cfg.title+'?',cfg.hint,'Play '+cfg.title);
