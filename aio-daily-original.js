@@ -29,6 +29,8 @@
   link.textContent = 'Play ' + game.name;
   const url = new URL(game.path,location.origin).href;
   copy.addEventListener('click',async () => {
+    if(copy.disabled)return;
+    copy.disabled=true;
     fallback.hidden = true;
     try {
       if (navigator.share) {
@@ -46,7 +48,7 @@
       fallback.focus();
       fallback.select();
       status.textContent = 'Copy the game link from the box below.';
-    }
+    } finally { copy.disabled=false; }
   });
   window.aioDailyOriginalPick = pick;
 })();
