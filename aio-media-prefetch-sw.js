@@ -43,17 +43,19 @@ async function aioReadLimitedBlob(response,maxBytes){
     const reader=response.body.getReader();
     const chunks=[];
     let size=0;
-    while(true){
-      const part=await reader.read();
-      if(part.done)break;
-      const chunk=part.value;
-      size+=chunk?.byteLength||0;
-      if(size>maxBytes){
-        try{await reader.cancel()}catch{}
-        return null;
+    try{
+      while(true){
+        const part=await reader.read();
+        if(part.done)break;
+        const chunk=part.value;
+        size+=chunk?.byteLength||0;
+        if(size>maxBytes){
+          try{await reader.cancel()}catch{}
+          return null;
+        }
+        chunks.push(chunk);
       }
-      chunks.push(chunk);
-    }
+    }finally{reader.releaseLock()}
     return size?new Blob(chunks,{type:response.headers.get('content-type')||'video/mp4'}):null;
   }
   const blob=await response.blob();
