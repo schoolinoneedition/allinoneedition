@@ -1268,7 +1268,7 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
   async function toggleLike(id){
     id=String(id);
     if(!currentUser){
-      const set=getLocalSet(STORAGE_KEYS.likes);const now=!set.has(id);now?set.add(id):set.delete(id);saveLocalSet(STORAGE_KEYS.likes,set);
+      const set=getLocalSet(STORAGE_KEYS.likes);const now=!set.has(id);now?set.add(id):set.delete(id);saveLocalSet(STORAGE_KEYS.likes,set);userLikes=set;
       renderFeed();return;
     }
     const now=!userLikes.has(id);
