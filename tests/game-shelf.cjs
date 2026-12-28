@@ -53,6 +53,7 @@ const games = [
 const storage = new Map();
 const copied = [];
 const launched = [];
+const windowListeners = {};
 const context = {
   URL,
   GAMES:games,
@@ -67,6 +68,7 @@ const context = {
     querySelectorAll:() => cards
   },
   window:{
+    addEventListener:(event,callback) => {windowListeners[event]=callback;},
     aioGamePicker:{selected:() => games[0]},
     localStorage:{
       getItem:key => storage.get(key) || null,
@@ -142,5 +144,17 @@ assert.equal(url.searchParams.get('gameRef'),games[1].url,'Shared link disambigu
   assert.equal(await api.share(games[0]),false);
   assert.equal(nodes.get('aioShelfShareLink').hidden,false);
   assert.equal(nodes.get('aioShelfShareLink').value,api.directLink(games[0]));
+  // A write from a different tab must refresh the in-memory queue and controls.
+  assert.equal(typeof windowListeners.storage,'function');
+  storage.set('aio-game-shelf-v1',JSON.stringify([games[1].url]));
+  windowListeners.storage({key:'unrelated'});
+  assert.equal(api.has(games[0]),true);
+  windowListeners.storage({key:'aio-game-shelf-v1'});
+  assert.equal(api.has(games[0]),false);
+  assert.equal(api.has(games[1]),true);
+  assert.equal(cards[1].getAttribute('aria-pressed'),'true');
+  storage.clear();
+  windowListeners.storage({key:null});
+  assert.equal(nodes.get('aioShelfCount').textContent,'0 saved');
   console.log('Game Shelf passed: bookmarks, recent games, exact duplicate-title deep links, launch, bad URL exclusions, storage and clipboard fallback.');
 })().catch(error=>{console.error(error);process.exitCode=1});
