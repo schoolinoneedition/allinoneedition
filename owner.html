@@ -202,6 +202,7 @@ let selectedHtmlFile=null;
 const HTML_LIMIT=524288;
 function setSelectedHtmlFile(file){
  selectedHtmlFile=null;
+ $('htmlFileName').textContent='No valid file selected';
  $('htmlPreviewBox').hidden=true;
  window.AioHtmlGameSandbox?.clearFrame($('htmlPreviewFrame'));
  $('htmlPreviewFrame').src='about:blank';
