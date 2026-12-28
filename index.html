@@ -1684,6 +1684,7 @@ function updateCacheStatus(){const box=$('cacheStatus');if(box)box.textContent='
 function requestPersistentStorage(){rememberPersistentStorage()}
 async function fetchWithTimeout(url,opts={},ms=9000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...opts,signal:c.signal})}finally{clearTimeout(t)}}
 function parseRSS(xml){const doc=new DOMParser().parseFromString(xml,'application/xml');return [...doc.querySelectorAll('item')].map(item=>({title:item.querySelector('title')?.textContent?.trim()||'Untitled',link:item.querySelector('link')?.textContent?.trim()||'#',pubDate:item.querySelector('pubDate')?.textContent?.trim()||''})).filter(x=>x.link&&x.title)}
+function validHeadline(entry){if(!entry||typeof entry.title!=='string'||!entry.title.trim()||typeof entry.link!=='string')return false;try{return ['https:','http:'].includes(new URL(entry.link).protocol)}catch{return false}}
 async function loadNews(){
   const fallback=`<div class="news-item"><b>Live headlines couldn't be fetched right now.</b><small><a href="https://www.bbc.co.uk/news" target="_blank" rel="noopener">Open BBC News</a> · <a href="https://news.google.com/?hl=en-GB&gl=GB&ceid=GB:en" target="_blank" rel="noopener">Open Google News</a></small></div>`;
   $('newsList').innerHTML='<div class="muted">Loading live headlines…</div>';
@@ -1693,8 +1694,9 @@ async function loadNews(){
       let r=await fetchWithTimeout('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed),{cache:'no-store'},6500);
       if(r.ok){
         const d=await r.json();
-        if(d.items?.length){
-          $('newsList').innerHTML=d.items.slice(0,8).map(x=>`<div class="news-item"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.pubDate||'News')}</small></div>`).join('');
+        const headlines=Array.isArray(d.items)?d.items.filter(validHeadline):[];
+        if(headlines.length){
+          $('newsList').innerHTML=headlines.slice(0,8).map(x=>`<div class="news-item"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.pubDate||'News')}</small></div>`).join('');
           $('liveStatus').textContent='Live news updated';
           return;
         }
@@ -1703,7 +1705,7 @@ async function loadNews(){
     try{
       const raw=await fetchWithTimeout('https://api.allorigins.win/raw?url='+encodeURIComponent(feed),{cache:'no-store'},6500);
       if(raw.ok){
-        const items=parseRSS(await raw.text());
+        const items=parseRSS(await raw.text()).filter(validHeadline);
         if(items.length){
           $('newsList').innerHTML=items.slice(0,8).map(x=>`<div class="news-item"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.pubDate||'News')}</small></div>`).join('');
           $('liveStatus').textContent='Live news updated';
