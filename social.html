@@ -643,12 +643,12 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
   function displayName(){
     const typed=String($('postName')?.value||'').trim();
     const cached=String(localStorage.getItem(STORAGE_KEYS.displayName)||'').trim();
-    return String(currentProfile?.username||currentUser?.user_metadata?.username||typed||cached||(currentUser?.email||'').split('@')[0]||'Guest').trim().slice(0,32)||'Guest';
+    return String(currentProfile?.username||currentUser?.user_metadata?.username||typed||cached||(currentUser?'Member':'Guest')).trim().slice(0,32)||'Guest';
   }
   function avatarURL(){return String(currentProfile?.avatar_url||$('postAvatar')?.value||'').trim().slice(0,500);}
   function commentDisplayName(){
     const typed=String($('commentName')?.value||'').trim();
-    return String(currentProfile?.username||currentUser?.user_metadata?.username||typed||localStorage.getItem(STORAGE_KEYS.displayName)||currentUser?.email?.split('@')[0]||'Guest').trim().slice(0,32)||'Guest';
+    return String(currentProfile?.username||currentUser?.user_metadata?.username||typed||localStorage.getItem(STORAGE_KEYS.displayName)||(currentUser?'Member':'Guest')).trim().slice(0,32)||'Guest';
   }
   async function refreshSession(){
     if(!client){setCloudStatus('Cloud unavailable');return;}
@@ -665,17 +665,17 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
     updateIdentity();
   }
   function updateIdentity(){
-    const name=currentProfile?.username||currentUser?.user_metadata?.username||currentUser?.email?.split('@')[0]||'Guest';
+    const name=currentProfile?.username||currentUser?.user_metadata?.username||(currentUser?'Member':'Guest');
     $('accountName').textContent=name;$('accountType').textContent=currentUser?'Signed in':'Guest mode';
     $('accountAvatar').textContent=safeInitials(name);
     $('accountAvatar').innerHTML=currentProfile?.avatar_url?'<img src="'+escapeHTML(currentProfile.avatar_url)+'" alt="">':escapeHTML(safeInitials(name));
     $('accountManage').textContent=currentUser?'Manage account':'Sign in / account';
     const pName=$('postName'),cName=$('commentName');
     if(pName){
-      if(currentUser){pName.value=currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split('@')[0]||'Member';pName.readOnly=!!currentProfile?.username||!!currentUser.user_metadata?.username;}
+      if(currentUser){pName.value=currentProfile?.username||currentUser.user_metadata?.username||'Member';pName.readOnly=!!currentProfile?.username||!!currentUser.user_metadata?.username;}
       else{pName.readOnly=false;if(!pName.value)pName.value=localStorage.getItem(STORAGE_KEYS.displayName)||'';}
     }
-    if(cName&&currentUser){cName.value=currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split('@')[0]||'Member';cName.readOnly=true;}
+    if(cName&&currentUser){cName.value=currentProfile?.username||currentUser.user_metadata?.username||'Member';cName.readOnly=true;}
     $('signOutButton').hidden=!currentUser;
     if(currentUser){$('authStatus').textContent='Signed in as '+(currentUser.email||'your account')+'.';}
     updatePostIdentityControls();
@@ -1329,7 +1329,7 @@ button.feed-load-more:hover{background:var(--soft);border-color:var(--accent)}
     event.preventDefault();if(postBusy)return;
     const file=$('mediaFile').files?.[0]||null;
     const typed=String($('postName').value||'').trim();
-    const username=(currentProfile?.username||currentUser?.user_metadata?.username||typed||localStorage.getItem(STORAGE_KEYS.displayName)||currentUser?.email?.split('@')[0]||'Guest').slice(0,32).trim();
+    const username=(currentProfile?.username||currentUser?.user_metadata?.username||typed||localStorage.getItem(STORAGE_KEYS.displayName)||(currentUser?'Member':'Guest')).slice(0,32).trim();
     const caption=String($('postCaption').value||'').trim().slice(0,500);
     const direct=String($('mediaUrl').value||'').trim();
     if(!file&&!direct){setStatus('postStatus','Add a direct media URL or choose a file.','bad');return;}
