@@ -171,6 +171,7 @@
         box.querySelectorAll('video[data-video-src]:not([data-source-attached])').forEach(video=>{
           const rect=video.getBoundingClientRect();
           if(rect.bottom>=0&&rect.top<=window.innerHeight)prepareGalleryVideo(video);
+          else{video.tabIndex=0;video.addEventListener('focus',()=>prepareGalleryVideo(video),{once:true});video.addEventListener('pointerdown',()=>prepareGalleryVideo(video),{once:true})}
         });
       }
       if(reset&&!rows.length){const empty=document.createElement('div');empty.className='aio-video-empty';empty.textContent='No videos have been uploaded yet. Sign in and post an MP4 in Community to get started.';box.append(empty);}
