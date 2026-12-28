@@ -12,7 +12,7 @@ function ownBlob(raw,userId){
   try{
     const url=new URL(raw);
     const match=/^\/social\/([^/]+)\/([a-z0-9-]{6,120})\.([a-z0-9]{2,8})$/i.exec(url.pathname);
-    return url.protocol==='https:'&&
+    return url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&
       /^[a-z0-9-]+\.public\.blob\.vercel-storage\.com$/i.test(url.hostname)&&
       !url.search&&!url.hash&&match&&match[1]===userId&&
       Object.hasOwn(MIME_BY_EXT,match[3].toLowerCase());
