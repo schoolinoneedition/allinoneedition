@@ -115,6 +115,7 @@ async function aioWarmBatch(event){
 }
 
 async function aioServeCachedMedia(request,proxyUrl){
+  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
   const source=aioSafeMediaUrl(proxyUrl.searchParams.get('src'));
   if(!source)return new Response('Not found',{status:404});
   const cache=await caches.open(AIO_CACHE_NAME);
