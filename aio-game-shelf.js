@@ -173,6 +173,16 @@
     } else {
       for (const game of (expanded ? existing : existing.slice(0, 5))) list.append(makeRow(game, true));
     }
+    const unavailable = saved.filter(url => !byUrl.has(url));
+    if (unavailable.length) {
+      const remove = makeButton('Remove unavailable saves (' + unavailable.length + ')', () => {
+        saved = saved.filter(url => byUrl.has(url));
+        if (!persist()) note('Browser storage is unavailable. Changes may not survive a refresh.');
+        else note('Unavailable saves removed.');
+        sync();
+      }, 'Remove unavailable games from queue');
+      list.append(remove);
+    }
     showMore.hidden = existing.length <= 5;
     showMore.textContent = expanded ? 'Show fewer' : 'Show all (' + existing.length + ')';
     recentList.replaceChildren();
